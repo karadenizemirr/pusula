@@ -4,6 +4,7 @@ import { getOccupancy, recentVisits } from "@/lib/data";
 import { Bar, Card, CardTitle, LinkButton, PageHeader } from "@/components/ui";
 import { VisitList } from "@/components/visit-list";
 import { date, todayISO, addDays } from "@/lib/format";
+import { decideFreeze } from "./uyeler/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function Bugun() {
   const supabase = await createClient();
   const today = todayISO();
   const startOfDay = new Date(today + "T00:00:00+03:00").toISOString();
-  const [occ, visits, entries, sales, active, ending, freezeReqs] = await Promise.all([
+  const [occ, visits, entries, sales, active, ending, freezeReqs, runs] = await Promise.all([
     getOccupancy(),
     recentVisits(6),
     supabase.from("visits").select("id", { count: "exact", head: true }).gte("checked_in_at", startOfDay),
@@ -19,6 +20,7 @@ export default async function Bugun() {
     supabase.from("member_overview").select("id", { count: "exact", head: true }).in("display_status", ["Aktif", "Bitiyor"]),
     supabase.from("member_overview").select("id, full_name, package_name, ends_on, days_left, phone").eq("display_status", "Bitiyor").lte("ends_on", addDays(today, 3)).order("ends_on"),
     supabase.from("freezes").select("id, starts_on, ends_on, memberships(members(full_name))").eq("status", "requested"),
+    supabase.from("checklist_runs").select("kind, items").eq("run_date", today),
   ]);
   const saleNames = (sales.data ?? []).map((s) => (s.packages as unknown as { name: string } | null)?.name).filter(Boolean);
 
@@ -45,7 +47,16 @@ export default async function Bugun() {
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(380px,1fr))]">
         <Card>
           <CardTitle>Yapılacaklar</CardTitle>
-          {!ending.data?.length && !freezeReqs.data?.length && <p className="text-sm text-muted">Bekleyen iş yok.</p>}
+          {(["opening", "closing"] as const).map((k) => {
+            const items = (runs.data?.find((r) => r.kind === k)?.items as { done: boolean }[] | undefined) ?? [];
+            const done = items.filter((i) => i.done).length, total = k === "opening" ? 7 : 6;
+            return (
+              <div key={k} className="flex items-center justify-between gap-3 border-b border-soft py-2.5">
+                <div className="flex flex-col"><span className="font-semibold">{k === "opening" ? "Açılış" : "Kapanış"} kontrol listesi</span><span className="text-[13.5px] text-muted">{done} / {total} tamamlandı</span></div>
+                <Link href="/kontrol" className="rounded-lg border-[1.5px] border-line px-3 py-1.5 text-[13.5px] font-semibold">Listeyi aç</Link>
+              </div>
+            );
+          })}
           {ending.data?.map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-3 border-b border-soft py-2.5">
               <div className="flex flex-col"><Link href={`/uyeler/${m.id}`} className="font-semibold">{m.full_name}</Link>
@@ -58,6 +69,12 @@ export default async function Bugun() {
             <div key={f.id} className="flex items-center justify-between gap-3 border-b border-soft py-2.5">
               <div className="flex flex-col"><span className="font-semibold">{(f.memberships as unknown as { members: { full_name: string } })?.members?.full_name}</span>
                 <span className="text-[13.5px] text-muted">Dondurma talebi · {date(f.starts_on)} – {date(f.ends_on)}</span></div>
+              <div className="flex gap-2">
+                {(["reject", "approve"] as const).map((d) => (
+                  <form key={d} action={decideFreeze}><input type="hidden" name="id" value={f.id} /><input type="hidden" name="decision" value={d} />
+                    <button className={`rounded-lg border-[1.5px] px-3 py-1.5 text-[13.5px] font-semibold ${d === "approve" ? "border-brand bg-brand text-white" : "border-line"}`}>{d === "approve" ? "Onayla" : "Reddet"}</button></form>
+                ))}
+              </div>
             </div>
           ))}
         </Card>

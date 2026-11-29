@@ -66,3 +66,57 @@ export async function freeze(formData: FormData) {
   await supabase.from("memberships").update({ freeze_days_left: ms.freeze_days_left - days, ends_on: newEnd.toISOString().slice(0, 10) }).eq("id", membership_id);
   revalidatePath(`/uyeler/${member_id}`);
 }
+
+export async function updateMember(formData: FormData) {
+  const supabase = await createClient();
+  const id = String(formData.get("member_id"));
+  const by = String(formData.get("birth_year") || "");
+  const { error } = await supabase.from("members").update({
+    full_name: String(formData.get("full_name") || "").trim(),
+    phone: String(formData.get("phone") || "").replace(/\D/g, "").slice(-10),
+    exam: String(formData.get("exam") || "") || null,
+    birth_year: by ? Number(by) : null,
+    guardian_phone: String(formData.get("guardian_phone") || "").replace(/\D/g, "") || null,
+    ranking_consent: formData.get("ranking_consent") === "on",
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  if (error) redirect(`/uyeler/${id}?hata=${encodeURIComponent(error.code === "23505" ? "Bu telefon başka bir üyede kayıtlı." : error.message)}`);
+  revalidatePath(`/uyeler/${id}`);
+}
+
+export async function decideFreeze(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const id = String(formData.get("id"));
+  const approve = formData.get("decision") === "approve";
+  const { data: f } = await supabase.from("freezes").select("membership_id, starts_on, ends_on, status").eq("id", id).single();
+  if (!f || f.status !== "requested") return;
+  if (approve) {
+    const days = Math.round((new Date(f.ends_on).getTime() - new Date(f.starts_on).getTime()) / 864e5) + 1;
+    const { data: ms } = await supabase.from("memberships").select("freeze_days_left, ends_on").eq("id", f.membership_id).single();
+    if (!ms || ms.freeze_days_left < days) {
+      await supabase.from("freezes").update({ status: "rejected", decided_by: user?.id }).eq("id", id);
+    } else {
+      const end = new Date(ms.ends_on + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + days);
+      await supabase.from("memberships").update({ freeze_days_left: ms.freeze_days_left - days, ends_on: end.toISOString().slice(0, 10) }).eq("id", f.membership_id);
+      await supabase.from("freezes").update({ status: "approved", decided_by: user?.id }).eq("id", id);
+    }
+  } else {
+    await supabase.from("freezes").update({ status: "rejected", decided_by: user?.id }).eq("id", id);
+  }
+  revalidatePath("/");
+}
+
+export async function refund(formData: FormData) {
+  const supabase = await createClient();
+  const member_id = String(formData.get("member_id"));
+  const membership_id = String(formData.get("membership_id"));
+  const amount = Number(formData.get("amount"));
+  const { data: ms } = await supabase.from("memberships").select("total").eq("id", membership_id).single();
+  if (!ms || !(amount >= 0) || amount > Number(ms.total)) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent("İade tutarı 0 ile satış tutarı arasında olmalı.")}`);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  const { error } = await supabase.from("memberships").update({ status: "refunded", refund_amount: amount, ends_on: today }).eq("id", membership_id);
+  if (error) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent(error.message)}`);
+  await supabase.from("lockers").update({ membership_id: null }).eq("membership_id", membership_id);
+  revalidatePath(`/uyeler/${member_id}`);
+}

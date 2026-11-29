@@ -9,7 +9,7 @@ export default async function PaketSat({ searchParams }: { searchParams: Promise
   const { uye } = await searchParams;
   const supabase = await createClient();
   const [{ data: pkgs }, { data: member }, { data: members }] = await Promise.all([
-    supabase.from("packages").select("id, name, price, duration_days, freeze_days, discountable, max_installments").eq("on_sale", true).in("kind", ["membership", "combo", "locker"]).order("sort"),
+    supabase.from("packages").select("id, name, price, duration_days, freeze_days, discountable, max_installments").eq("on_sale", true).in("kind", ["membership", "combo"]).order("sort"),
     uye ? supabase.from("members").select("id, full_name, member_no").eq("id", uye).maybeSingle() : Promise.resolve({ data: null }),
     uye ? Promise.resolve({ data: [] }) : supabase.from("members").select("id, full_name, member_no").order("full_name").limit(500),
   ]);

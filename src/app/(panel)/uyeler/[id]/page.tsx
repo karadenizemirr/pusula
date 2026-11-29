@@ -4,7 +4,8 @@ import QRCode from "qrcode";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, Badge, Button, Card, CardTitle, LinkButton, inputCls } from "@/components/ui";
 import { date, initials, time, tl, payLabel, todayISO } from "@/lib/format";
-import { addNote, freeze, reissueQr } from "../actions";
+import { addNote, freeze, refund, reissueQr, updateMember } from "../actions";
+import { currentStaff } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,17 @@ export default async function UyeDetay({ params, searchParams }: { params: Promi
     supabase.from("visits").select("id").eq("member_id", id).is("checked_out_at", null).maybeSingle(),
   ]);
   const cur = sales?.find((s) => s.id === m.membership_id);
+  const me = await currentStaff();
+  const admin = me?.role === "admin";
+  const refundable = (sales ?? []).filter((s) => s.status === "active" && s.ends_on >= todayISO());
+  const suggest = (s: { total: number; created_at: string; starts_on: string; ends_on: string; packages: unknown }) => {
+    const name = (s.packages as { name: string } | null)?.name ?? "";
+    const usedVisits = (visits ?? []).some((v) => v.checked_in_at >= s.created_at);
+    if (Date.now() - new Date(s.created_at).getTime() < 3 * 864e5 && !usedVisits) return Number(s.total);
+    if (!/Yıllık|Hedef/.test(name)) return 0;
+    const usedMonths = Math.ceil((Date.now() - new Date(s.starts_on + "T00:00:00+03:00").getTime()) / (30 * 864e5));
+    return Math.max(0, Number(s.total) - usedMonths * 5000);
+  };
   const qr = await QRCode.toDataURL("P:" + m.qr_secret, { margin: 1, width: 200 });
   const week = (visits ?? []).filter((v) => new Date(v.checked_in_at) > new Date(Date.now() - 7 * 864e5))
     .reduce((a, v) => a + ((v.checked_out_at ? new Date(v.checked_out_at) : new Date()).getTime() - new Date(v.checked_in_at).getTime()) / 6e4, 0);
@@ -106,6 +118,35 @@ export default async function UyeDetay({ params, searchParams }: { params: Promi
             ))}
             {!sales?.length && <p className="text-sm text-muted">Satış yok.</p>}
           </Card>
+          <Card>
+            <details>
+              <summary className="cursor-pointer text-[17px] font-bold">Bilgileri düzenle</summary>
+              <form action={updateMember} className="mt-3 grid gap-3 sm:grid-cols-2">
+                <input type="hidden" name="member_id" value={m.id} />
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">Ad soyad<input name="full_name" defaultValue={m.full_name} className={inputCls} /></label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">Telefon<input name="phone" defaultValue={m.phone} className={inputCls} /></label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">Sınav<select name="exam" defaultValue={m.exam ?? ""} className={inputCls}><option value="">—</option>{["YKS", "LGS", "KPSS", "ALES", "DGS", "Diğer"].map((e) => <option key={e}>{e}</option>)}</select></label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">Doğum yılı<input name="birth_year" defaultValue={m.birth_year ?? ""} className={inputCls} /></label>
+                <label className="flex flex-col gap-1.5 text-sm font-semibold">Veli telefonu<input name="guardian_phone" defaultValue={m.guardian_phone ?? ""} className={inputCls} /></label>
+                <label className="flex items-center gap-2.5 text-[14.5px]"><input type="checkbox" name="ranking_consent" defaultChecked={m.ranking_consent} className="size-4 accent-brand" /> Sıralamada görünebilir</label>
+                <div><Button variant="primary">Kaydet</Button></div>
+              </form>
+            </details>
+          </Card>
+          {admin && refundable.length > 0 && (
+            <Card>
+              <CardTitle>İade (yalnızca yönetici)</CardTitle>
+              {refundable.map((s) => (
+                <form key={s.id} action={refund} className="flex flex-wrap items-end gap-3 border-b border-soft pb-3 last:border-0">
+                  <input type="hidden" name="member_id" value={m.id} /><input type="hidden" name="membership_id" value={s.id} />
+                  <div className="flex flex-1 flex-col text-[14.5px]"><b>{(s.packages as unknown as { name: string })?.name} · {tl(s.total)}</b><span className="text-[13px] text-muted">Önerilen iade kurala göre hesaplandı</span></div>
+                  <label className="flex flex-col gap-1.5 text-sm font-semibold">Tutar (₺)<input name="amount" type="number" defaultValue={suggest(s)} className={inputCls + " w-32"} /></label>
+                  <Button variant="danger">İade et</Button>
+                </form>
+              ))}
+              <p className="text-[13px] text-muted">3 gün içinde ve kullanılmamışsa tam iade. Sonra kullanılan aylar 5.000 ₺&apos;den düşülür. Yasal cayma hakları saklıdır.</p>
+            </Card>
+          )}
           <Card>
             <CardTitle>Notlar ve uyarılar</CardTitle>
             {notes?.map((n) => (

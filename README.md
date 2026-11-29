@@ -41,10 +41,14 @@ from auth.users where email = 'kisi@ornek.com';
 - Tek giriş bileti: satışta üretilen `ticket_code`.
 - USB/Bluetooth QR okuyucu klavye gibi çalışır; Kasa sayfasındaki kutu otomatik odaklanır.
 
+## Menüler
+
+Bugün · Kasa · Üyeler · Rezervasyonlar (Rota odası) · Dolaplar · Kontrol listesi · Paketler · Raporlar · Ayarlar (kapasite, personel)
+
+Personel, Ayarlar › Personel bölümünden e-postayla eklenir (hesap önce Supabase Authentication'da açılmış olmalı).
+
 ## Yol haritası
 
-- [ ] Rezervasyonlar (Rota odası), dolaplar
-- [ ] Raporlar ve haftalık göstergeler
-- [ ] WhatsApp otomatik hatırlatmalar
+- [ ] WhatsApp otomatik hatırlatmalar (şu an wa.me bağlantısı)
 - [ ] Üye uygulaması (PWA) · değişen QR
 - [ ] Web sitesi ve ön kayıt formu
