@@ -29,17 +29,17 @@ export default async function Ayarlar() {
           <CardTitle>Personel</CardTitle>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14.5px]">
-              <thead><tr className="text-[12.5px] text-muted">{["AD", "E-POSTA", "ROL", "AKTİF", "EKLENME", ""].map((h) => <th key={h} className="whitespace-nowrap border-b-[1.5px] border-line px-2 py-2">{h}</th>)}</tr></thead>
+              <thead><tr className="text-[12px] text-subtle">{["AD", "E-POSTA", "ROL", "AKTİF", "EKLENME", ""].map((h) => <th key={h} className="whitespace-nowrap border-b border-line px-2 py-2.5">{h}</th>)}</tr></thead>
               <tbody>{staff.map((s) => (
                 <tr key={s.id}>
                   <td className="border-b border-soft px-2 py-2 font-semibold">{s.full_name}{s.id === me?.id ? " (sen)" : ""}</td>
                   <td className="border-b border-soft px-2 py-2">{s.email}</td>
                   <td className="border-b border-soft px-2 py-2">
-                    <select form={`s-${s.id}`} name="role" defaultValue={s.role} aria-label={`${s.full_name} rolü`} className="rounded-lg border-[1.5px] border-line px-2 py-1.5">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                    <select form={`s-${s.id}`} name="role" defaultValue={s.role} aria-label={`${s.full_name} rolü`} className="rounded-lg border border-line px-2 py-1.5">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                   </td>
                   <td className="border-b border-soft px-2 py-2"><input form={`s-${s.id}`} type="checkbox" name="active" defaultChecked={s.active} aria-label={`${s.full_name} aktif`} className="size-5 accent-brand" /></td>
                   <td className="border-b border-soft px-2 py-2">{date(s.created_at)}</td>
-                  <td className="border-b border-soft px-2 py-2 text-right"><form id={`s-${s.id}`} action={updateStaff}><input type="hidden" name="id" value={s.id} /><button className="rounded-lg border-[1.5px] border-line px-3 py-1.5 text-[13px] font-semibold">Kaydet</button></form></td>
+                  <td className="border-b border-soft px-2 py-2 text-right"><form id={`s-${s.id}`} action={updateStaff}><input type="hidden" name="id" value={s.id} /><button className="rounded-lg border border-line bg-white px-3 py-1.5 text-[13px] font-semibold shadow-card hover:bg-soft">Kaydet</button></form></td>
                 </tr>
               ))}</tbody>
             </table>

@@ -20,7 +20,7 @@ export function NewMemberForm() {
         <label className="flex items-start gap-2.5 text-[14.5px]"><input type="checkbox" name="kvkk" className="mt-1 size-4 accent-brand" required /> KVKK aydınlatma metni üyeye okutuldu ve onaylandı.</label>
         <label className="flex items-start gap-2.5 text-[14.5px]"><input type="checkbox" name="ranking_consent" className="mt-1 size-4 accent-brand" /> Salon ekranında ve sıralamada adı görünebilir (açık rıza).</label>
         <label className="flex items-start gap-2.5 text-[14.5px]"><input type="checkbox" name="candidate" className="mt-1 size-4 accent-brand" /> Şimdilik aday olarak kaydet (paket satmadan).</label>
-        {state?.error && <p role="alert" className="rounded-lg bg-[#FDE7E4] px-3 py-2 text-sm text-[#9B2C1F]">{state.error}</p>}
+        {state?.error && <p role="alert" className="rounded-xl bg-bad-tint px-3.5 py-2.5 text-[13px] font-medium text-bad">{state.error}</p>}
         <div><Button variant="primary" disabled={pending}>{pending ? "Kaydediliyor…" : "Kaydet ve devam et"}</Button></div>
       </Card>
     </form>

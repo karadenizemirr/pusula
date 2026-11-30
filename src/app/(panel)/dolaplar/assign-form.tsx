@@ -15,8 +15,8 @@ export function AssignForm({ free, members }: { free: string[]; members: { id: s
           <Field label="Ödeme"><select name="payment" className={inputCls}><option value="card">Kredi kartı</option><option value="cash">Nakit</option><option value="transfer">Havale</option></select></Field>
           <Field label="POS fiş no"><input name="pos" className={inputCls} /></Field>
         </div>
-        {state?.error && <p role="alert" className="rounded-lg bg-[#FDE7E4] px-3 py-2 text-sm text-[#9B2C1F]">{state.error}</p>}
-        {state?.ok && <p role="status" className="rounded-lg bg-brand-tint px-3 py-2 text-sm text-brand-dark">{state.ok}</p>}
+        {state?.error && <p role="alert" className="rounded-xl bg-bad-tint px-3.5 py-2.5 text-[13px] font-medium text-bad">{state.error}</p>}
+        {state?.ok && <p role="status" className="rounded-xl bg-ok-tint px-3.5 py-2.5 text-[13px] font-medium text-ok">{state.ok}</p>}
         <div><Button variant="primary" disabled={pending || !free.length}>{free.length ? "Kirala" : "Boş dolap yok"}</Button></div>
       </Card>
     </form>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardTitle, PageHeader } from "@/components/ui";
+import { Card, CardTitle, PageHeader, Segmented } from "@/components/ui";
 import { addDays, date, tl, todayISO } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -76,14 +76,14 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
     : { data: [] };
 
   const Kpi = ({ l, v, s }: { l: string; v: string; s?: string }) => (
-    <Card><span className="text-[13.5px] font-medium text-muted">{l}</span><span className="font-display text-[26px] font-bold">{v}</span>{s && <span className="text-[13px] text-muted">{s}</span>}</Card>
+    <Card><span className="text-[13.5px] font-medium text-muted">{l}</span><span className="tnum text-[26px] font-semibold tracking-tight">{v}</span>{s && <span className="text-[13px] text-muted">{s}</span>}</Card>
   );
 
   return (
     <>
       <PageHeader title="Raporlar" sub={`${date(fromDay)} – ${date(today)}`}
-        actions={RANGES.map((r) => <Link key={r.d} href={`/raporlar?gun=${r.d}`} aria-current={days === r.d ? "true" : undefined} className={`flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 text-sm font-semibold ${days === r.d ? "border-night bg-night text-white" : "border-line bg-white"}`}>{r.l}</Link>)} />
-      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+        actions={<Segmented active={String(days)} items={RANGES.map((r) => ({ key: String(r.d), label: r.l, href: `/raporlar?gun=${r.d}` }))} />} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <Kpi l="Panel satışları" v={tl(revenue - refunds)} s={refunds ? `İade: ${tl(refunds)}` : `${sales.length} satış`} />
         <Kpi l="Aktif üye" v={String(active.count ?? 0)} s={`Bu dönemde yeni kayıt: ${newMembers.count ?? 0}`} />
         <Kpi l="Günlük tek giriş" v={(singles / days).toFixed(1)} s={`Toplam ${singles} bilet`} />
@@ -94,7 +94,7 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
       <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(380px,1fr))]">
         <Card>
           <CardTitle>Paket bazında satış</CardTitle>
-          <table className="w-full text-left text-[14.5px]"><thead><tr className="text-[12.5px] text-muted"><th className="border-b-[1.5px] border-line py-2">PAKET</th><th className="border-b-[1.5px] border-line py-2 text-right">ADET</th><th className="border-b-[1.5px] border-line py-2 text-right">TUTAR</th></tr></thead>
+          <table className="w-full text-left text-[14.5px]"><thead><tr className="text-[12px] text-subtle"><th className="border-b border-line py-2.5">PAKET</th><th className="border-b border-line py-2.5 text-right">ADET</th><th className="border-b border-line py-2.5 text-right">TUTAR</th></tr></thead>
             <tbody>{[...byPkg].sort((a, b) => b[1].sum - a[1].sum).map(([n, r]) => <tr key={n}><td className="border-b border-soft py-2">{n}</td><td className="border-b border-soft py-2 text-right">{r.n}</td><td className="border-b border-soft py-2 text-right font-semibold">{tl(r.sum)}</td></tr>)}
               {!byPkg.size && <tr><td colSpan={3} className="py-4 text-muted">Bu dönemde satış yok.</td></tr>}</tbody></table>
           <p className="text-[13px] text-muted">Bar ve kırtasiye satışları POS sisteminde; burada yalnızca panelden yapılan satışlar var.</p>

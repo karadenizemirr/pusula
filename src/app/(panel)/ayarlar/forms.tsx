@@ -4,8 +4,8 @@ import { addStaff, saveCapacity } from "./actions";
 import { Button, Card, CardTitle, Field, inputCls } from "@/components/ui";
 
 const Msg = ({ s }: { s: { error?: string; ok?: string } | null }) =>
-  s?.error ? <p role="alert" className="rounded-lg bg-[#FDE7E4] px-3 py-2 text-sm text-[#9B2C1F]">{s.error}</p>
-  : s?.ok ? <p role="status" className="rounded-lg bg-brand-tint px-3 py-2 text-sm text-brand-dark">{s.ok}</p> : null;
+  s?.error ? <p role="alert" className="rounded-xl bg-bad-tint px-3.5 py-2.5 text-[13px] font-medium text-bad">{s.error}</p>
+  : s?.ok ? <p role="status" className="rounded-xl bg-ok-tint px-3.5 py-2.5 text-[13px] font-medium text-ok">{s.ok}</p> : null;
 
 export function CapacityForm({ odak, meydan, stop, disabled }: { odak: number; meydan: number; stop: number; disabled: boolean }) {
   const [s, action, pending] = useActionState(saveCapacity, null);

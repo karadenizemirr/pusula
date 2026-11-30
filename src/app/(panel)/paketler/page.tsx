@@ -17,7 +17,7 @@ export default async function Paketler() {
       <Card className="p-2">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead><tr className="text-[12.5px] tracking-wide text-muted">{["PAKET", "FİYAT", "SÜRE", "DONDURMA", "İNDİRİM", "TAKSİT", "SATIŞTA", ""].map((h) => <th key={h} scope="col" className="whitespace-nowrap border-b-[1.5px] border-line px-3.5 py-3 font-semibold">{h}</th>)}</tr></thead>
+            <thead><tr className="text-[12px] text-subtle">{["PAKET", "FİYAT", "SÜRE", "DONDURMA", "İNDİRİM", "TAKSİT", "SATIŞTA", ""].map((h) => <th key={h} scope="col" className="whitespace-nowrap border-b border-line bg-[#FAFAF8] px-4 py-2.5 font-semibold">{h}</th>)}</tr></thead>
             <tbody>
               {pkgs?.map((p) => (
                 <tr key={p.id} className="text-[14.5px]">

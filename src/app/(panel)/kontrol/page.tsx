@@ -29,7 +29,7 @@ export default async function Kontrol() {
                     <button aria-pressed={it.done} className="flex w-full items-start gap-3 py-3 text-left">
                       <span className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${it.done ? "border-brand bg-brand text-white" : "border-line"}`} aria-hidden="true">{it.done ? "✓" : ""}</span>
                       <span className="flex flex-col"><span className={`text-[15px] ${it.done ? "text-muted line-through" : ""}`}>{it.label}</span>
-                        {it.done && <span className="text-[12.5px] text-muted">{it.by} · {time(it.at)}</span>}</span>
+                        {it.done && <span className="text-[12px] text-subtle">{it.by} · {time(it.at)}</span>}</span>
                     </button>
                   </form>
                 </li>

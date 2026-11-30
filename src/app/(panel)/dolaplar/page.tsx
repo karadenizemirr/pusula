@@ -49,9 +49,9 @@ export default async function Dolaplar() {
               <span><b>{l.code}</b> · {l.memberships?.members?.full_name} · {date(l.memberships?.ends_on)}</span>
               <div className="flex gap-2">
                 <form action={renewLocker} className="flex gap-2"><input type="hidden" name="code" value={l.code} />
-                  <input name="pos" aria-label="POS fiş no" placeholder="Fiş no" className="w-24 rounded-lg border-[1.5px] border-line px-2 text-[13px]" />
-                  <button className="rounded-lg border-[1.5px] border-line px-2.5 py-1.5 text-[13px] font-semibold">30 gün uzat</button></form>
-                <form action={releaseLocker}><input type="hidden" name="code" value={l.code} /><button className="rounded-lg border-[1.5px] border-line px-2.5 py-1.5 text-[13px] font-semibold">Boşalt</button></form>
+                  <input name="pos" aria-label="POS fiş no" placeholder="Fiş no" className="w-24 rounded-lg border border-line px-2 text-[13px]" />
+                  <button className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] font-semibold shadow-card hover:bg-soft">30 gün uzat</button></form>
+                <form action={releaseLocker}><input type="hidden" name="code" value={l.code} /><button className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] font-semibold shadow-card hover:bg-soft">Boşalt</button></form>
               </div>
             </div>
           ))}

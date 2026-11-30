@@ -28,9 +28,9 @@ export default async function Rezervasyonlar({ searchParams }: { searchParams: P
     <>
       <PageHeader title="Rezervasyonlar" sub="Rota odası · 6 kişilik"
         actions={<>
-          <Link className="rounded-[10px] border-[1.5px] border-line bg-white px-3 py-2.5 font-semibold" href={`/rezervasyonlar?gun=${addDays(day, -1)}`}>← Önceki gün</Link>
-          <form className="flex gap-2"><label className="sr-only" htmlFor="gun">Gün</label><input id="gun" type="date" name="gun" defaultValue={day} className={inputCls} /><button className="rounded-[10px] border-[1.5px] border-line bg-white px-3 font-semibold">Git</button></form>
-          <Link className="rounded-[10px] border-[1.5px] border-line bg-white px-3 py-2.5 font-semibold" href={`/rezervasyonlar?gun=${addDays(day, 1)}`}>Sonraki gün →</Link>
+          <Link className="inline-flex h-10 items-center rounded-xl border border-line bg-white px-3.5 text-[14px] font-semibold shadow-card hover:bg-soft" href={`/rezervasyonlar?gun=${addDays(day, -1)}`}>← Önceki gün</Link>
+          <form className="flex gap-2"><label className="sr-only" htmlFor="gun">Gün</label><input id="gun" type="date" name="gun" defaultValue={day} className={inputCls} /><button className="rounded-xl border border-line bg-white px-3.5 text-[14px] font-semibold shadow-card hover:bg-soft">Git</button></form>
+          <Link className="inline-flex h-10 items-center rounded-xl border border-line bg-white px-3.5 text-[14px] font-semibold shadow-card hover:bg-soft" href={`/rezervasyonlar?gun=${addDays(day, 1)}`}>Sonraki gün →</Link>
         </>} />
       <Card>
         <CardTitle>{date(day, { weekday: "long", day: "numeric", month: "long" })} · doluluk</CardTitle>
@@ -52,13 +52,13 @@ export default async function Rezervasyonlar({ searchParams }: { searchParams: P
             <div key={b.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-soft py-2.5 last:border-0">
               <div className="flex flex-col">
                 <span className="font-semibold">{time(b.starts_at)}–{time(b.ends_at)} · {(b.members as unknown as { full_name: string } | null)?.full_name ?? b.contact_name}</span>
-                <span className="text-[13.5px] text-muted">{tl(b.price)}{b.pos_receipt_no ? ` · fiş ${b.pos_receipt_no}` : ""} · {ST[b.status]}</span>
+                <span className="text-[13px] text-subtle">{tl(b.price)}{b.pos_receipt_no ? ` · fiş ${b.pos_receipt_no}` : ""} · {ST[b.status]}</span>
               </div>
               {b.status === "booked" && (
                 <div className="flex gap-2">
                   {(["arrived", "no_show", "cancelled"] as const).map((s) => (
                     <form key={s} action={setBookingStatus}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="status" value={s} />
-                      <button className="rounded-lg border-[1.5px] border-line px-2.5 py-1.5 text-[13px] font-semibold">{ST[s]}</button></form>
+                      <button className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-[13px] font-semibold shadow-card hover:bg-soft">{ST[s]}</button></form>
                   ))}
                 </div>
               )}

@@ -1,17 +1,11 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, Search, UserPlus, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { Badge, Card, LinkButton, PageHeader, inputCls } from "@/components/ui";
-import { date, maskPhone } from "@/lib/format";
+import { Avatar, Badge, Card, Empty, LinkButton, PageHeader, Segmented, inputCls, td, th } from "@/components/ui";
+import { date, initials, maskPhone } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-const FILTERS = [
-  { key: "", label: "Tümü" },
-  { key: "Aktif", label: "Aktif" },
-  { key: "Bitiyor", label: "Bitiyor" },
-  { key: "Donduruldu", label: "Donduruldu" },
-  { key: "Süresi doldu", label: "Süresi doldu" },
-  { key: "Aday", label: "Aday" },
-];
+const FILTERS = ["", "Aktif", "Bitiyor", "Donduruldu", "Süresi doldu", "Aday"];
 
 export default async function Uyeler({ searchParams }: { searchParams: Promise<{ q?: string; durum?: string; s?: string }> }) {
   const { q = "", durum = "", s = "1" } = await searchParams;
@@ -19,63 +13,65 @@ export default async function Uyeler({ searchParams }: { searchParams: Promise<{
   const per = 25;
   const supabase = await createClient();
   let query = supabase.from("member_overview")
-    .select("id, member_no, full_name, phone, exam, package_name, ends_on, last_visit_at, display_status", { count: "exact" })
+    .select("id, member_no, full_name, phone, exam, package_name, ends_on, days_left, last_visit_at, display_status", { count: "exact" })
     .order("full_name").range((page - 1) * per, page * per - 1);
   if (durum) query = query.eq("display_status", durum);
   if (q) {
     const digits = q.replace(/\D/g, "");
-    query = digits.length >= 3 ? query.or(`phone.ilike.%${digits}%,member_no.eq.${Number(digits) || 0}`) : query.ilike("full_name", `%${q}%`);
+    query = digits.length >= 3 ? query.or(`phone.ilike.%${digits.slice(-10)}%,member_no.eq.${Number(digits) || 0}`) : query.ilike("full_name", `%${q}%`);
   }
-  const { data: rows, count } = await query;
+  const [{ data: rows, count }, { data: all }] = await Promise.all([query, supabase.from("member_overview").select("display_status")]);
+  const counts: Record<string, number> = { "": all?.length ?? 0 };
+  for (const r of all ?? []) counts[r.display_status] = (counts[r.display_status] ?? 0) + 1;
   const href = (o: Record<string, string>) => "/uyeler?" + new URLSearchParams({ q, durum, ...o }).toString();
+  const pages = Math.max(1, Math.ceil((count ?? 0) / per));
 
   return (
     <>
-      <PageHeader title="Üyeler" sub={`${count ?? 0} kayıt`} actions={<LinkButton href="/uyeler/yeni" variant="primary">Yeni üye</LinkButton>} />
+      <PageHeader title="Üyeler" sub={`${counts[""]} kayıt · ${counts["Aktif"] ?? 0} aktif`} actions={<LinkButton href="/uyeler/yeni" variant="primary" icon={UserPlus}>Yeni üye</LinkButton>} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
-            <Link key={f.key} href={href({ durum: f.key, s: "1" })} aria-current={durum === f.key ? "true" : undefined}
-              className={`flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 text-sm font-semibold ${durum === f.key ? "border-night bg-night text-white" : "border-line bg-white"}`}>{f.label}</Link>
-          ))}
-        </div>
-        <form className="min-w-64">
+        <Segmented active={durum} items={FILTERS.map((f) => ({ key: f, label: f || "Tümü", href: href({ durum: f, s: "1" }), count: counts[f] ?? 0 }))} />
+        <form className="relative w-full max-w-xs" role="search">
           <input type="hidden" name="durum" value={durum} />
           <label className="sr-only" htmlFor="q">Üye ara</label>
-          <input id="q" name="q" defaultValue={q} placeholder="Ad, telefon ya da üye no" className={inputCls} />
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle" aria-hidden="true" />
+          <input id="q" name="q" defaultValue={q} placeholder="Ad, telefon ya da üye no" className={inputCls + " pl-9"} />
         </form>
       </div>
-      <Card className="p-2">
+      <Card pad={false} className="gap-0 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead><tr className="text-[12.5px] tracking-wide text-muted">
-              {["NO", "AD SOYAD", "TELEFON", "SINAV", "PAKET", "BİTİŞ", "SON GİRİŞ", "DURUM"].map((h) => <th key={h} scope="col" className="whitespace-nowrap border-b-[1.5px] border-line px-3.5 py-3 font-semibold">{h}</th>)}
-            </tr></thead>
+          <table className="w-full border-collapse">
+            <thead><tr>{["Üye", "Telefon", "Sınav", "Paket", "Bitiş", "Son giriş", "Durum"].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {rows?.map((m) => (
-                <tr key={m.id} className="text-[14.5px] hover:bg-paper">
-                  <td className="border-b border-soft px-3.5 py-3 text-muted">{m.member_no}</td>
-                  <td className="border-b border-soft px-3.5 py-3 font-semibold"><Link href={`/uyeler/${m.id}`}>{m.full_name}</Link></td>
-                  <td className="whitespace-nowrap border-b border-soft px-3.5 py-3">{maskPhone(m.phone)}</td>
-                  <td className="border-b border-soft px-3.5 py-3">{m.exam ?? "—"}</td>
-                  <td className="border-b border-soft px-3.5 py-3">{m.package_name ?? "—"}</td>
-                  <td className="whitespace-nowrap border-b border-soft px-3.5 py-3">{date(m.ends_on)}</td>
-                  <td className="whitespace-nowrap border-b border-soft px-3.5 py-3">{date(m.last_visit_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
-                  <td className="border-b border-soft px-3.5 py-3"><Badge>{m.display_status}</Badge></td>
+                <tr key={m.id} className="group hover:bg-[#FAFAF8]">
+                  <td className={td}>
+                    <Link href={`/uyeler/${m.id}`} className="flex items-center gap-3">
+                      <Avatar text={initials(m.full_name)} size={34} tone={m.display_status === "Aday" ? "violet" : m.display_status === "Süresi doldu" ? "gray" : "blue"} />
+                      <span className="flex flex-col leading-tight"><span className="font-semibold group-hover:text-brand">{m.full_name}</span><span className="tnum text-[12px] text-subtle">No {m.member_no}</span></span>
+                    </Link>
+                  </td>
+                  <td className={td + " tnum whitespace-nowrap text-muted"}>{maskPhone(m.phone)}</td>
+                  <td className={td + " text-muted"}>{m.exam ?? "—"}</td>
+                  <td className={td}>{m.package_name ?? <span className="text-subtle">—</span>}</td>
+                  <td className={td + " tnum whitespace-nowrap"}>{m.ends_on ? <>{date(m.ends_on, { day: "numeric", month: "short" })}<span className="block text-[12px] text-subtle">{m.days_left} gün</span></> : <span className="text-subtle">—</span>}</td>
+                  <td className={td + " tnum whitespace-nowrap text-muted"}>{m.last_visit_at ? date(m.last_visit_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—"}</td>
+                  <td className={td}><Badge>{m.display_status}</Badge></td>
                 </tr>
               ))}
-              {!rows?.length && <tr><td colSpan={8} className="px-3.5 py-8 text-center text-muted">Kayıt yok.</td></tr>}
             </tbody>
           </table>
+          {!rows?.length && <Empty icon={Users} title={q || durum ? "Eşleşen üye yok" : "Henüz üye yok"}>{q || durum ? "Filtreyi ya da aramayı değiştirin." : "İlk üyeyi kaydederek başlayın."}</Empty>}
+        </div>
+        <div className="flex items-center justify-between border-t border-line px-4 py-3 text-[13px] text-muted">
+          <span className="tnum">{count ? `${(page - 1) * per + 1}–${Math.min(page * per, count)} / ${count}` : "0 kayıt"}</span>
+          <div className="flex items-center gap-1">
+            {page > 1 ? <Link aria-label="Önceki sayfa" className="rounded-lg p-1.5 hover:bg-soft" href={href({ s: String(page - 1) })}><ChevronLeft size={18} /></Link> : <span className="p-1.5 opacity-30"><ChevronLeft size={18} /></span>}
+            <span className="tnum px-2">{page} / {pages}</span>
+            {page < pages ? <Link aria-label="Sonraki sayfa" className="rounded-lg p-1.5 hover:bg-soft" href={href({ s: String(page + 1) })}><ChevronRight size={18} /></Link> : <span className="p-1.5 opacity-30"><ChevronRight size={18} /></span>}
+          </div>
         </div>
       </Card>
-      <div className="flex items-center justify-between text-sm text-muted">
-        <span>Sayfa {page} / {Math.max(1, Math.ceil((count ?? 0) / per))}</span>
-        <div className="flex gap-2">
-          {page > 1 && <Link className="rounded-lg border-[1.5px] border-line bg-white px-3 py-1.5 font-semibold text-ink" href={href({ s: String(page - 1) })}>Önceki</Link>}
-          {page * per < (count ?? 0) && <Link className="rounded-lg border-[1.5px] border-line bg-white px-3 py-1.5 font-semibold text-ink" href={href({ s: String(page + 1) })}>Sonraki</Link>}
-        </div>
-      </div>
     </>
   );
 }
