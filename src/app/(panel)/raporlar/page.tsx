@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Download } from "lucide-react";
 import { Card, CardTitle, Delta, PageHeader, Segmented } from "@/components/ui";
-import { CATEGORY, SOURCE, LEAD } from "@/lib/ops";
+import { CATEGORY, SOURCE, LEAD, perms } from "@/lib/ops";
 import { addDays, date, tl, todayISO } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +24,8 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
   const fromDay = addDays(today, -(days - 1));
   const from = new Date(`${fromDay}T00:00:00+03:00`).toISOString();
   const supabase = await createClient();
+  const [{ data: isAdm }, pr] = await Promise.all([supabase.rpc("is_admin"), perms(supabase)]);
+  if (!isAdm && !pr.reports) return (<><PageHeader title="Raporlar" /><Card><p className="text-[14px] text-muted">Raporları görme yetkin yok. Yöneticiye danış.</p></Card></>);
   const [{ data: salesRaw }, { data: visits }, { data: allMs }, { data: cap }, active, newMembers] = await Promise.all([
     supabase.from("memberships").select("id, member_id, total, refund_amount, status, created_at, starts_on, ends_on, packages(name, code, kind)").gte("created_at", from).limit(10000),
     supabase.from("visits").select("checked_in_at, checked_out_at, member_id").gte("checked_in_at", from).limit(20000),

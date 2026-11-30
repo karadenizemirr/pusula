@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Shell } from "@/components/sidebar";
 import { getOccupancy } from "@/lib/data";
+import { clockToggle } from "./personel/actions";
+import { time } from "@/lib/format";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -19,9 +21,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       </main>
     );
   }
-  const occ = await getOccupancy();
+  const [occ, { data: shift }] = await Promise.all([getOccupancy(), supabase.from("staff_attendance").select("clock_in").eq("staff_id", user.id).is("clock_out", null).maybeSingle()]);
   return (
-    <Shell name={staff.full_name} role={staff.role} occ={{ inside: occ.inside, total: occ.total, pct: occ.pct, odak: occ.odak, meydan: occ.meydan, capOdak: occ.capacity.odak, capMeydan: occ.capacity.meydan }}>
+    <Shell name={staff.full_name} role={staff.role} onShift={shift ? time(shift.clock_in) : null} clockAction={clockToggle} occ={{ inside: occ.inside, total: occ.total, pct: occ.pct, odak: occ.odak, meydan: occ.meydan, capOdak: occ.capacity.odak, capMeydan: occ.capacity.meydan }}>
       {children}
     </Shell>
   );

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, ScanLine, Users, CalendarClock, Lock, ListChecks, Package, BarChart3, Settings,
-  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee,
+  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee, Calculator, TrendingUp, Boxes, UserCog, ScrollText, Megaphone, CalendarHeart, Trophy,
 } from "lucide-react";
 
 const GROUPS = [
@@ -20,24 +20,34 @@ const GROUPS = [
     { href: "/satislar", label: "Satışlar", icon: Receipt },
     { href: "/tahsilatlar", label: "Tahsilatlar", icon: CalendarCheck2 },
     { href: "/gun-sonu", label: "Gün sonu", icon: Vault },
+    { href: "/giderler", label: "Giderler", icon: Calculator },
+    { href: "/kar-zarar", label: "Kâr-zarar", icon: TrendingUp },
   ] },
   { title: "Mekân", items: [
-    { href: "/rezervasyonlar", label: "Rezervasyonlar", icon: CalendarClock },
+    { href: "/stok", label: "Stok", icon: Boxes },
     { href: "/dolaplar", label: "Dolaplar", icon: Lock },
+    { href: "/rezervasyonlar", label: "Rezervasyonlar", icon: CalendarClock },
     { href: "/kontrol", label: "Kontrol listesi", icon: ListChecks },
   ] },
+  { title: "Topluluk", items: [
+    { href: "/mesajlar", label: "Mesajlar", icon: Megaphone },
+    { href: "/etkinlikler", label: "Etkinlikler", icon: CalendarHeart },
+    { href: "/siralama", label: "Sıralama", icon: Trophy },
+  ] },
   { title: "Yönetim", items: [
+    { href: "/personel", label: "Personel", icon: UserCog },
     { href: "/paketler", label: "Paketler", icon: Package },
     { href: "/urunler", label: "Ürünler", icon: Coffee },
     { href: "/raporlar", label: "Raporlar", icon: BarChart3 },
+    { href: "/islem-gecmisi", label: "İşlem geçmişi", icon: ScrollText },
     { href: "/ayarlar", label: "Ayarlar", icon: Settings },
   ] },
 ];
-const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"]];
+const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"]];
 
 type Occ = { inside: number; total: number; pct: number; odak: number; meydan: number; capOdak: number; capMeydan: number };
 
-export function Shell({ name, role, occ, children }: { name: string; role: string; occ: Occ; children: React.ReactNode }) {
+export function Shell({ name, role, occ, onShift, clockAction, children }: { name: string; role: string; occ: Occ; onShift: string | null; clockAction: () => Promise<void>; children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -110,6 +120,7 @@ export function Shell({ name, role, occ, children }: { name: string; role: strin
           <div className={`tnum hidden items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-[13px] font-semibold sm:flex ${"md:ml-0"} ml-auto`}>
             <span className={`size-2 rounded-full ${occTone}`} aria-hidden="true" />%{occ.pct} dolu
           </div>
+          <form action={clockAction} className="hidden sm:block"><button title={onShift ? "Mesaiyi bitir" : "Mesaiye başla"} className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-[13px] font-semibold ${onShift ? "border-ok/30 bg-ok-tint text-ok" : "border-line bg-white text-muted hover:text-ink"}`}><span className={`size-2 rounded-full ${onShift ? "bg-ok" : "bg-subtle"}`} aria-hidden="true" />{onShift ? `Mesaide · ${onShift}` : "Mesaiye başla"}</button></form>
           <Link href="/kasa" className="ml-auto inline-flex h-10 sm:ml-0 items-center gap-2 rounded-xl bg-brand px-3.5 text-[14px] font-semibold text-white hover:bg-brand-dark"><QrCode size={16} aria-hidden="true" /><span className="hidden sm:inline">QR okut</span></Link>
         </div>
       </header>

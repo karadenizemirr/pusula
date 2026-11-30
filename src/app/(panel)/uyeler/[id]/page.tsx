@@ -82,7 +82,9 @@ export default async function UyeDetay({ params, searchParams }: { params: Promi
         </div>
         <div className="flex flex-wrap gap-2">
           <a className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[14px] font-semibold shadow-card hover:bg-soft" target="_blank" rel="noreferrer" href={waLink(m.phone)}><MessageCircle size={16} aria-hidden="true" />WhatsApp</a>
-          <LinkButton href={`/kart/${m.id}`} icon={Printer}>Kart yazdır</LinkButton>
+          <LinkButton href={`/kart/${m.id}`} icon={Printer}>Kart</LinkButton>
+          {cur && <LinkButton href={`/belge/sozlesme/${cur.id}`} icon={Receipt}>Sözleşme</LinkButton>}
+          <LinkButton href={`/belge/kvkk/${m.id}`} icon={NotebookPen}>KVKK formu</LinkButton>
           <LinkButton href={`/paket-sat?uye=${m.id}`} variant="primary" icon={Wallet}>{cur ? "Paket yenile" : "Paket sat"}</LinkButton>
         </div>
       </header>

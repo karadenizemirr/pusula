@@ -22,3 +22,16 @@ export const dayStart = (iso: string) => new Date(`${iso}T00:00:00+03:00`).toISO
 
 /** settings.member_cap: sayı ya da tanımsız ("null") */
 export const capOf = (v: unknown): number | null => { const n = Number(v); return v == null || v === "null" || !Number.isFinite(n) || n <= 0 ? null : n; };
+
+export const EXPENSE: Record<string, string> = { kira: "Kira", maas: "Maaş", sgk: "SGK / prim", elektrik: "Elektrik", dogalgaz: "Doğalgaz", su: "Su", internet: "İnternet / telefon", tedarik_bar: "Bar tedariği", tedarik_kirtasiye: "Kırtasiye tedariği", kitapcik: "Deneme kitapçığı", bakim: "Bakım / onarım", pazarlama: "Pazarlama", vergi: "Vergi / harç", muhasebe: "Muhasebe", diger: "Diğer" };
+export const FIXED = ["kira", "maas", "sgk", "internet", "muhasebe"];
+export const monthRange = (ym: string) => { // "2026-11"
+  const [y, m] = ym.split("-").map(Number);
+  const first = `${ym}-01`; const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+  return { first, next, from: dayStart(first), to: dayStart(next), label: new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" }).format(new Date(`${first}T12:00:00Z`)) };
+};
+export const lastMonths = (n: number, today: string) => Array.from({ length: n }, (_, i) => { const d = new Date(`${today.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - i); return d.toISOString().slice(0, 7); });
+export async function perms(supabase: { from: (t: string) => any }) { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const { data } = await supabase.from("settings").select("value").eq("key", "staff_permissions").maybeSingle();
+  return (data?.value ?? {}) as Record<string, boolean>;
+}

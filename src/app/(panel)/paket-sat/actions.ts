@@ -8,6 +8,10 @@ export async function sellPackage(_: unknown, f: FormData) {
   const supabase = await createClient();
   const member_id = String(f.get("member_id") || "");
   const code = String(f.get("discount") || "");
+  if (code) {
+    const [{ data: me }, { data: pr }] = await Promise.all([supabase.rpc("is_admin"), supabase.from("settings").select("value").eq("key", "staff_permissions").maybeSingle()]);
+    if (!me && !(pr?.value as Record<string, boolean> | null)?.discounts) return { error: "İndirim uygulama yetkiniz yok." };
+  }
   const { data, error } = await supabase.rpc("sell_package", {
     p_member: member_id || null,
     p_package: String(f.get("package_id") || "") || null,
