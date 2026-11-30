@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, CalendarClock, CircleCheck, Coffee, DoorOpen, ListChecks, MessageCircle, Snowflake, Ticket, UserPlus, Users, Wallet } from "lucide-react";
+import { Activity, CalendarCheck2, CalendarClock, CircleCheck, Coffee, DoorOpen, Inbox, ListChecks, MessageCircle, ShoppingBasket, Snowflake, Ticket, UserPlus, Users, Vault, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOccupancy, recentVisits } from "@/lib/data";
 import { currentStaff } from "@/lib/auth";
@@ -20,17 +20,23 @@ export default async function Bugun() {
   const from28 = startOfDayISO(addDays(today, -28));
   const now = new Date();
   const yNow = new Date(now.getTime() - 864e5).toISOString();
-  const [me, occ, visits, entries, entriesY, sales, active, ending, freezeReqs, runs, hist] = await Promise.all([
+  const [me, occ, visits, entries, entriesY, sales, active, ending, freezeReqs, runs, hist, ads, overdue, newLeads, shift] = await Promise.all([
     currentStaff(), getOccupancy(), recentVisits(7),
     supabase.from("visits").select("id", { count: "exact", head: true }).gte("checked_in_at", startOfDayISO(today)),
     supabase.from("visits").select("id", { count: "exact", head: true }).gte("checked_in_at", startOfDayISO(addDays(today, -1))).lte("checked_in_at", yNow),
     supabase.from("memberships").select("id, total, packages(name)").gte("created_at", startOfDayISO(today)).neq("status", "refunded"),
     supabase.from("member_overview").select("id", { count: "exact", head: true }).in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]),
     supabase.from("member_overview").select("id, full_name, package_name, ends_on, days_left, phone").eq("display_status", "Bitiyor").lte("ends_on", addDays(today, 3)).order("ends_on"),
-    supabase.from("freezes").select("id, starts_on, ends_on, memberships(members(full_name))").eq("status", "requested"),
+    supabase.from("freezes").select("id, starts_on, ends_on, memberships(members!memberships_member_id_fkey(full_name))").eq("status", "requested"),
     supabase.from("checklist_runs").select("kind, items").eq("run_date", today),
     supabase.from("visits").select("checked_in_at, checked_out_at").gte("checked_in_at", from28).limit(20000),
+    supabase.from("sales").select("total").eq("status", "completed").gte("created_at", startOfDayISO(today)),
+    supabase.from("payment_plans").select("amount").is("paid_at", null).lt("due_on", today),
+    supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("cash_shifts").select("id, opened_at").is("closed_at", null).maybeSingle(),
   ]);
+  const adTotal = (ads.data ?? []).reduce((a, x) => a + Number(x.total), 0);
+  const overdueSum = (overdue.data ?? []).reduce((a, x) => a + Number(x.amount), 0);
 
   const nowP = ist(now);
   const all = hist.data ?? [];
@@ -38,11 +44,11 @@ export default async function Bugun() {
   const sameDays = [7, 14, 21, 28].map((d) => addDays(today, -d));
   const avgHourly = HOURS.map((_, i) => sameDays.reduce((s, d) => s + hourlyPresence(all.filter((v) => ist(new Date(v.checked_in_at)).day === d), d)[i], 0) / sameDays.length);
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => all.filter((v) => ist(new Date(v.checked_in_at)).day === d).length);
-  const saleTotal = (sales.data ?? []).reduce((s, x) => s + Number(x.total), 0);
+  const saleTotal = (sales.data ?? []).reduce((s, x) => s + Number(x.total), 0) + adTotal;
   const saleNames = (sales.data ?? []).map((s) => (s.packages as unknown as { name: string } | null)?.name).filter(Boolean) as string[];
   const list = (k: "opening" | "closing") => { const it = (runs.data?.find((r) => r.kind === k)?.items as { done: boolean }[] | undefined) ?? []; return { done: it.filter((i) => i.done).length, total: k === "opening" ? 7 : 6 }; };
   const open = list("opening"), close = list("closing");
-  const todoCount = (ending.data?.length ?? 0) + (freezeReqs.data?.length ?? 0) + (open.done < open.total ? 1 : 0);
+  const todoCount = (ending.data?.length ?? 0) + (freezeReqs.data?.length ?? 0) + (open.done < open.total ? 1 : 0) + (overdue.data?.length ? 1 : 0) + (newLeads.count ? 1 : 0) + (shift.data ? 0 : 1);
 
   return (
     <>
@@ -66,7 +72,7 @@ export default async function Bugun() {
         <Stat label="Bugünkü giriş" value={entries.count ?? 0} icon={DoorOpen} sub={<span className="flex items-center gap-2"><Delta value={(entries.count ?? 0) - (entriesY.count ?? 0)} /> dün bu saate göre</span>}>
           <Sparkbars values={last7} label="Son 7 günün giriş sayıları" />
         </Stat>
-        <Stat label="Bugünkü satış" value={tl(saleTotal)} icon={Wallet} tone="ok" sub={saleNames.length ? `${saleNames.length} satış · ${[...new Set(saleNames)].join(", ")}` : "Henüz satış yok"} />
+        <Stat label="Bugünkü satış" value={tl(saleTotal)} icon={Wallet} tone="ok" sub={saleNames.length || adTotal ? `${saleNames.length} paket · adisyon ${tl(adTotal)}` : "Henüz satış yok"} />
         <Stat label="Aktif üye" value={active.count ?? 0} icon={Users} tone="violet" sub={`3 gün içinde bitecek: ${ending.data?.length ?? 0}`} />
       </div>
 
@@ -81,6 +87,15 @@ export default async function Bugun() {
         <Card>
           <CardTitle icon={ListChecks} right={todoCount ? <span className="tnum rounded-full bg-warn-tint px-2 py-0.5 text-[12px] font-semibold text-warn">{todoCount}</span> : null}>Yapılacaklar</CardTitle>
           <div className="flex flex-col">
+            {[
+              !shift.data && { href: "/gun-sonu", icon: Vault, tone: "bg-bad-tint text-bad", t: "Kasa açılmadı", s: "Gün başı nakdiyle kasayı açın" },
+              overdue.data?.length && { href: "/tahsilatlar?g=gecikmis", icon: CalendarCheck2, tone: "bg-warn-tint text-warn", t: `${overdue.data.length} gecikmiş taksit`, s: `Toplam ${tl(overdueSum)}` },
+              newLeads.count && { href: "/on-kayitlar", icon: Inbox, tone: "bg-violet-tint text-violet", t: `${newLeads.count} yeni ön kayıt`, s: "Aranmayı bekliyor" },
+            ].filter(Boolean).map((x) => { const t = x as { href: string; icon: typeof Vault; tone: string; t: string; s: string }; return (
+              <Link key={t.href} href={t.href} className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-[#FAFAF8]">
+                <span className={`flex size-8 items-center justify-center rounded-lg ${t.tone}`}><t.icon size={16} aria-hidden="true" /></span>
+                <div className="flex flex-1 flex-col"><span className="text-[14px] font-semibold">{t.t}</span><span className="text-[12.5px] text-subtle">{t.s}</span></div>
+              </Link>); })}
             {[["opening", "Açılış listesi", open], ["closing", "Kapanış listesi", close]].map(([k, label, s]) => {
               const st = s as { done: number; total: number };
               return (
@@ -123,7 +138,7 @@ export default async function Bugun() {
         <Card>
           <CardTitle icon={Coffee}>Hızlı işlemler</CardTitle>
           <div className="grid grid-cols-2 gap-2.5">
-            {[["/kasa", "QR okut", Ticket], ["/uyeler/yeni", "Yeni üye", UserPlus], ["/paket-sat", "Paket sat", Wallet], ["/rezervasyonlar", "Rota odası", CalendarClock]].map(([href, label, Icon]) => {
+            {[["/kasa", "QR okut", Ticket], ["/adisyon", "Adisyon", ShoppingBasket], ["/uyeler/yeni", "Yeni üye", UserPlus], ["/paket-sat", "Paket sat", Wallet]].map(([href, label, Icon]) => {
               const I = Icon as typeof Ticket;
               return <Link key={href as string} href={href as string} className="flex flex-col gap-3 rounded-xl border border-line p-3.5 transition hover:border-brand/40 hover:bg-brand-tint/40"><I size={18} className="text-brand" aria-hidden="true" /><span className="text-[13.5px] font-semibold">{label as string}</span></Link>;
             })}

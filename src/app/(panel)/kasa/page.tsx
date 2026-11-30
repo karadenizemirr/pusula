@@ -11,7 +11,7 @@ export default async function Kasa() {
   const [occ, visits] = await Promise.all([getOccupancy(), recentVisits(10)]);
   return (
     <>
-      <PageHeader title="Kasa" sub="Giriş-çıkış ve hızlı satış" actions={<LinkButton href="/paket-sat" variant="primary" icon={Wallet}>Paket sat</LinkButton>} />
+      <PageHeader title="Giriş-çıkış" sub="QR okutma, tek giriş bileti" actions={<><LinkButton href="/adisyon" icon={Wallet}>Adisyon</LinkButton><LinkButton href="/paket-sat" variant="primary" icon={Wallet}>Paket sat</LinkButton></>} />
       <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(380px,1fr))]">
         <KasaClient />
         <div className="flex flex-col gap-4">

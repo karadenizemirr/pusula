@@ -12,7 +12,7 @@ export default async function Dolaplar() {
   const supabase = await createClient();
   const today = todayISO();
   const [{ data }, { data: members }] = await Promise.all([
-    supabase.from("lockers").select("code, membership_id, memberships(ends_on, member_id, members(full_name))").order("code"),
+    supabase.from("lockers").select("code, membership_id, memberships(ends_on, member_id, members!memberships_member_id_fkey(full_name))").order("code"),
     supabase.from("member_overview").select("id, full_name, member_no").in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]).order("full_name"),
   ]);
   const lockers = (data ?? []) as unknown as L[];

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search, UserPlus, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Search, UserPlus, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, Badge, Card, Empty, LinkButton, PageHeader, Segmented, inputCls, td, th } from "@/components/ui";
 import { date, initials, maskPhone } from "@/lib/format";
@@ -7,8 +7,8 @@ import { date, initials, maskPhone } from "@/lib/format";
 export const dynamic = "force-dynamic";
 const FILTERS = ["", "Aktif", "Bitiyor", "Donduruldu", "Süresi doldu", "Aday"];
 
-export default async function Uyeler({ searchParams }: { searchParams: Promise<{ q?: string; durum?: string; s?: string }> }) {
-  const { q = "", durum = "", s = "1" } = await searchParams;
+export default async function Uyeler({ searchParams }: { searchParams: Promise<{ q?: string; durum?: string; s?: string; sinav?: string }> }) {
+  const { q = "", durum = "", s = "1", sinav = "" } = await searchParams;
   const page = Math.max(1, Number(s) || 1);
   const per = 25;
   const supabase = await createClient();
@@ -16,6 +16,7 @@ export default async function Uyeler({ searchParams }: { searchParams: Promise<{
     .select("id, member_no, full_name, phone, exam, package_name, ends_on, days_left, last_visit_at, display_status", { count: "exact" })
     .order("full_name").range((page - 1) * per, page * per - 1);
   if (durum) query = query.eq("display_status", durum);
+  if (sinav) query = query.eq("exam", sinav);
   if (q) {
     const digits = q.replace(/\D/g, "");
     query = digits.length >= 3 ? query.or(`phone.ilike.%${digits.slice(-10)}%,member_no.eq.${Number(digits) || 0}`) : query.ilike("full_name", `%${q}%`);
@@ -23,19 +24,23 @@ export default async function Uyeler({ searchParams }: { searchParams: Promise<{
   const [{ data: rows, count }, { data: all }] = await Promise.all([query, supabase.from("member_overview").select("display_status")]);
   const counts: Record<string, number> = { "": all?.length ?? 0 };
   for (const r of all ?? []) counts[r.display_status] = (counts[r.display_status] ?? 0) + 1;
-  const href = (o: Record<string, string>) => "/uyeler?" + new URLSearchParams({ q, durum, ...o }).toString();
+  const href = (o: Record<string, string>) => "/uyeler?" + new URLSearchParams({ q, durum, sinav, ...o }).toString();
   const pages = Math.max(1, Math.ceil((count ?? 0) / per));
 
   return (
     <>
-      <PageHeader title="Üyeler" sub={`${counts[""]} kayıt · ${counts["Aktif"] ?? 0} aktif`} actions={<LinkButton href="/uyeler/yeni" variant="primary" icon={UserPlus}>Yeni üye</LinkButton>} />
+      <PageHeader title="Üyeler" sub={`${counts[""]} kayıt · ${counts["Aktif"] ?? 0} aktif`} actions={<><a href={`/uyeler/csv?durum=${encodeURIComponent(durum)}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[14px] font-semibold shadow-card hover:bg-soft"><Download size={16} aria-hidden="true" />CSV</a><LinkButton href="/on-kayitlar">Ön kayıtlar</LinkButton><LinkButton href="/uyeler/yeni" variant="primary" icon={UserPlus}>Yeni üye</LinkButton></>} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented active={durum} items={FILTERS.map((f) => ({ key: f, label: f || "Tümü", href: href({ durum: f, s: "1" }), count: counts[f] ?? 0 }))} />
-        <form className="relative w-full max-w-xs" role="search">
+        <form className="flex w-full max-w-md items-center gap-2" role="search">
           <input type="hidden" name="durum" value={durum} />
+          <select name="sinav" defaultValue={sinav} aria-label="Sınav" className={inputCls + " w-32"}><option value="">Tüm sınavlar</option>{["YKS", "LGS", "KPSS", "ALES", "DGS", "Diğer"].map((e) => <option key={e}>{e}</option>)}</select>
+          <div className="relative flex-1">
           <label className="sr-only" htmlFor="q">Üye ara</label>
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle" aria-hidden="true" />
           <input id="q" name="q" defaultValue={q} placeholder="Ad, telefon ya da üye no" className={inputCls + " pl-9"} />
+          </div>
+          <button className="min-h-10 rounded-xl border border-line bg-white px-3 text-[13.5px] font-semibold shadow-card hover:bg-soft">Uygula</button>
         </form>
       </div>
       <Card pad={false} className="gap-0 overflow-hidden">

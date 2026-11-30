@@ -59,6 +59,8 @@ export async function freeze(formData: FormData) {
   const starts_on = String(formData.get("starts_on"));
   const days = Number(formData.get("days"));
   const { data: ms } = await supabase.from("memberships").select("freeze_days_left, ends_on").eq("id", membership_id).single();
+  const { count: overlap } = await supabase.from("freezes").select("id", { count: "exact", head: true }).eq("membership_id", membership_id).eq("status", "approved").gte("ends_on", starts_on);
+  if (overlap) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent("Bu üyelikte süren ya da planlanmış bir dondurma var.")}`);
   if (!ms || days < 3 || days > ms.freeze_days_left) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent("Dondurma en az 3 gün ve kalan hak kadar olabilir.")}`);
   const end = new Date(starts_on + "T00:00:00Z"); end.setUTCDate(end.getUTCDate() + days - 1);
   const newEnd = new Date(ms.ends_on + "T00:00:00Z"); newEnd.setUTCDate(newEnd.getUTCDate() + days);
@@ -107,16 +109,22 @@ export async function decideFreeze(formData: FormData) {
   revalidatePath("/");
 }
 
-export async function refund(formData: FormData) {
+export async function refundMembership(_: unknown, f: FormData) {
+  const supabase = await createClient();
+  const member_id = String(f.get("member_id"));
+  const { error } = await supabase.rpc("refund_membership", {
+    p_id: String(f.get("membership_id")), p_amount: Number(String(f.get("amount") || "0").replace(",", ".")),
+    p_method: String(f.get("method") || "card"), p_reason: String(f.get("reason") || ""),
+  });
+  if (error) return { error: error.message.replace(/^.*?ERROR:\s*/, "") };
+  revalidatePath(`/uyeler/${member_id}`); revalidatePath("/satislar"); revalidatePath("/gun-sonu");
+  return { ok: "İade kaydedildi." };
+}
+
+export async function endFreeze(formData: FormData) {
   const supabase = await createClient();
   const member_id = String(formData.get("member_id"));
-  const membership_id = String(formData.get("membership_id"));
-  const amount = Number(formData.get("amount"));
-  const { data: ms } = await supabase.from("memberships").select("total").eq("id", membership_id).single();
-  if (!ms || !(amount >= 0) || amount > Number(ms.total)) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent("İade tutarı 0 ile satış tutarı arasında olmalı.")}`);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
-  const { error } = await supabase.from("memberships").update({ status: "refunded", refund_amount: amount, ends_on: today }).eq("id", membership_id);
+  const { error } = await supabase.rpc("end_freeze", { p_id: String(formData.get("freeze_id")) });
   if (error) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent(error.message)}`);
-  await supabase.from("lockers").update({ membership_id: null }).eq("membership_id", membership_id);
   revalidatePath(`/uyeler/${member_id}`);
 }

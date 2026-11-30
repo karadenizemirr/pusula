@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardTitle, PageHeader, Segmented } from "@/components/ui";
+import { Download } from "lucide-react";
+import { Card, CardTitle, Delta, PageHeader, Segmented } from "@/components/ui";
+import { CATEGORY, SOURCE, LEAD } from "@/lib/ops";
 import { addDays, date, tl, todayISO } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +32,27 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
     supabase.from("member_overview").select("id", { count: "exact", head: true }).in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]),
     supabase.from("members").select("id", { count: "exact", head: true }).gte("created_at", from),
   ]);
+  const prevFrom = new Date(`${addDays(fromDay, -days)}T00:00:00+03:00`).toISOString();
+  const [{ data: cur }, { data: prev }, { data: items }, { data: leadsRaw }, prevVisits] = await Promise.all([
+    supabase.rpc("cash_summary", { p_from: from, p_to: new Date().toISOString() }),
+    supabase.rpc("cash_summary", { p_from: prevFrom, p_to: from }),
+    supabase.from("sale_items").select("name, category, qty, line_total, sales!inner(created_at, status)").gte("sales.created_at", from).eq("sales.status", "completed").limit(20000),
+    supabase.from("leads").select("status, source, created_at").gte("created_at", from).limit(5000),
+    supabase.from("visits").select("id", { count: "exact", head: true }).gte("checked_in_at", prevFrom).lt("checked_in_at", from),
+  ]);
+  type Sum = { by_method: Record<string, number>; by_source: Record<string, { sum: number; n: number }>; total: number };
+  const cs = (cur ?? { by_method: {}, by_source: {}, total: 0 }) as Sum, ps = (prev ?? { by_method: {}, by_source: {}, total: 0 }) as Sum;
+  const pctChange = (a: number, b: number) => (b ? Math.round(((a - b) / Math.abs(b)) * 100) : 0);
+  const prod = new Map<string, { cat: string; qty: number; sum: number }>();
+  const byCat = new Map<string, number>();
+  for (const i of items ?? []) {
+    const r = prod.get(i.name) ?? { cat: i.category, qty: 0, sum: 0 }; r.qty += Number(i.qty); r.sum += Number(i.line_total); prod.set(i.name, r);
+    byCat.set(i.category, (byCat.get(i.category) ?? 0) + Number(i.line_total));
+  }
+  const leads = leadsRaw ?? [];
+  const funnel = [["Ön kayıt", leads.length], ["Arandı / takipte", leads.filter((l) => l.status !== "new").length], ["Üye oldu", leads.filter((l) => l.status === "converted").length]] as const;
+  const srcMax = Math.max(1, ...Object.values(cs.by_source).map((x) => Math.abs(Number(x.sum))));
+  const methodTotal = Math.max(1, Object.values(cs.by_method).reduce((a, b) => a + Math.max(0, Number(b)), 0));
   const sales = (salesRaw ?? []) as unknown as Sale[];
   const capacity = (cap?.value as { odak: number; meydan: number }) ?? { odak: 48, meydan: 24 };
   const totalCap = capacity.odak + capacity.meydan;
@@ -60,6 +83,8 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
       if (hi >= 0) { heat[p.wd][hi]++; if (p.hour >= 18 && p.hour < 22) eveningSum++; }
     }
   }
+  const closed = (visits ?? []).filter((v) => v.checked_out_at);
+  const avgMin = closed.length ? closed.reduce((a, v) => a + (new Date(v.checked_out_at!).getTime() - new Date(v.checked_in_at).getTime()) / 6e4, 0) / closed.length : 0;
   const heatAvg = heat.map((row, wd) => row.map((c) => (wdCount[wd] ? c / wdCount[wd] : 0)));
   const maxHeat = Math.max(1, ...heatAvg.flat());
   const eveningPct = Math.round((eveningSum / (days * 4 * totalCap)) * 100);
@@ -82,9 +107,43 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="Raporlar" sub={`${date(fromDay)} – ${date(today)}`}
-        actions={<Segmented active={String(days)} items={RANGES.map((r) => ({ key: String(r.d), label: r.l, href: `/raporlar?gun=${r.d}` }))} />} />
+        actions={<><Segmented active={String(days)} items={RANGES.map((r) => ({ key: String(r.d), label: r.l, href: `/raporlar?gun=${r.d}` }))} />
+          <a href={`/satislar/csv?tur=paket&aralik=${days}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[14px] font-semibold shadow-card hover:bg-soft"><Download size={16} aria-hidden="true" />Satış CSV</a></>} />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="gap-2"><span className="text-[13.5px] font-medium text-muted">Net tahsilat</span><span className="tnum text-[28px] font-semibold tracking-tight">{tl(cs.total)}</span><span className="flex items-center gap-2 text-[13px] text-muted"><Delta value={pctChange(Number(cs.total), Number(ps.total))} suffix="%" /> önceki {days} güne göre</span></Card>
+        <Card className="gap-2"><span className="text-[13.5px] font-medium text-muted">Toplam giriş</span><span className="tnum text-[28px] font-semibold tracking-tight">{visits?.length ?? 0}</span><span className="flex items-center gap-2 text-[13px] text-muted"><Delta value={pctChange(visits?.length ?? 0, prevVisits.count ?? 0)} suffix="%" /> önceki döneme göre</span></Card>
+        <Card className="gap-2"><span className="text-[13.5px] font-medium text-muted">Ortalama oturum</span><span className="tnum text-[28px] font-semibold tracking-tight">{Math.floor(avgMin / 60)} sa {Math.round(avgMin % 60)} dk</span><span className="text-[13px] text-muted">Çıkış okutulan {closed.length} ziyaret</span></Card>
+        <Card className="gap-2"><span className="text-[13.5px] font-medium text-muted">Adisyon cirosu</span><span className="tnum text-[28px] font-semibold tracking-tight">{tl(cs.by_source.adisyon?.sum ?? 0)}</span><span className="text-[13px] text-muted">{cs.by_source.adisyon?.n ?? 0} adisyon · ortalama {tl(cs.by_source.adisyon?.n ? Math.round(Number(cs.by_source.adisyon.sum) / cs.by_source.adisyon.n) : 0)}</span></Card>
+      </div>
+      <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(360px,1fr))]">
+        <Card>
+          <CardTitle sub="Tahsil edilen tutarlar, iadeler düşülmüş">Gelir kaynakları</CardTitle>
+          {Object.entries(SOURCE).map(([k, l]) => { const v = Number(cs.by_source[k]?.sum ?? 0); const pv = Number(ps.by_source[k]?.sum ?? 0); return (
+            <div key={k} className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-[14px]"><span>{l}</span><span className="tnum flex items-center gap-2 font-semibold">{tl(v)} {pv || v ? <Delta value={pctChange(v, pv)} suffix="%" /> : null}</span></div>
+              <div className="h-2 overflow-hidden rounded-full bg-soft"><div className={`h-full rounded-full ${k === "iade" ? "bg-bad" : "bg-brand"}`} style={{ width: `${(Math.abs(v) / srcMax) * 100}%` }} /></div>
+            </div>); })}
+        </Card>
+        <Card>
+          <CardTitle sub="Gün sonu sayımıyla karşılaştırın">Ödeme yöntemleri</CardTitle>
+          <div className="flex h-3 overflow-hidden rounded-full bg-soft">{[["cash", "bg-ok"], ["card", "bg-brand"], ["transfer", "bg-violet"]].map(([k, c]) => <div key={k} className={c} style={{ width: `${(Math.max(0, Number(cs.by_method[k] ?? 0)) / methodTotal) * 100}%` }} />)}</div>
+          {[["cash", "Nakit", "bg-ok"], ["card", "Kart (POS)", "bg-brand"], ["transfer", "Havale", "bg-violet"]].map(([k, l, c]) => (
+            <div key={k} className="flex items-center justify-between text-[14px]"><span className="flex items-center gap-2"><i className={`size-2.5 rounded-sm ${c}`} />{l}</span><span className="tnum font-semibold">{tl(cs.by_method[k] ?? 0)} <span className="font-normal text-muted">· %{Math.round((Math.max(0, Number(cs.by_method[k] ?? 0)) / methodTotal) * 100)}</span></span></div>
+          ))}
+        </Card>
+        <Card>
+          <CardTitle sub={`${leads.length} ön kayıt bu dönemde`}>Ön kayıt hunisi</CardTitle>
+          {funnel.map(([l, n], i) => (
+            <div key={l} className="flex flex-col gap-1.5">
+              <div className="flex justify-between text-[14px]"><span>{l}</span><span className="tnum font-semibold">{n}{i > 0 && funnel[0][1] ? <span className="font-normal text-muted"> · %{Math.round((n / funnel[0][1]) * 100)}</span> : null}</span></div>
+              <div className="h-2 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-violet" style={{ width: `${funnel[0][1] ? (n / funnel[0][1]) * 100 : 0}%` }} /></div>
+            </div>
+          ))}
+          <p className="text-[12.5px] text-subtle">Kaynaklar: {[...new Set(leads.map((l) => l.source))].map((src) => `${src} ${leads.filter((l) => l.source === src).length}`).join(" · ") || "—"}. Durumlar: {LEAD.new}, {LEAD.contacted}, {LEAD.converted}.</p>
+        </Card>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        <Kpi l="Panel satışları" v={tl(revenue - refunds)} s={refunds ? `İade: ${tl(refunds)}` : `${sales.length} satış`} />
+        <Kpi l="Paket satışları" v={tl(revenue - refunds)} s={refunds ? `İade: ${tl(refunds)}` : `${sales.length} satış`} />
         <Kpi l="Aktif üye" v={String(active.count ?? 0)} s={`Bu dönemde yeni kayıt: ${newMembers.count ?? 0}`} />
         <Kpi l="Günlük tek giriş" v={(singles / days).toFixed(1)} s={`Toplam ${singles} bilet`} />
         <Kpi l="Akşam doluluğu" v={`%${eveningPct}`} s="18.00–22.00 ortalaması · hedef %70" />
@@ -93,11 +152,18 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
       </div>
       <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(380px,1fr))]">
         <Card>
+          <CardTitle sub="Adisyon kalemleri">En çok satan ürünler</CardTitle>
+          <table className="w-full text-left text-[14px]"><thead><tr className="text-[12px] text-subtle"><th className="border-b border-line py-2.5">ÜRÜN</th><th className="border-b border-line py-2.5">KATEGORİ</th><th className="border-b border-line py-2.5 text-right">ADET</th><th className="border-b border-line py-2.5 text-right">TUTAR</th></tr></thead>
+            <tbody>{[...prod].sort((a, b) => b[1].sum - a[1].sum).slice(0, 10).map(([n, r]) => <tr key={n}><td className="border-b border-soft py-2">{n}</td><td className="border-b border-soft py-2 text-muted">{CATEGORY[r.cat]}</td><td className="tnum border-b border-soft py-2 text-right">{r.qty}</td><td className="tnum border-b border-soft py-2 text-right font-semibold">{tl(r.sum)}</td></tr>)}
+              {!prod.size && <tr><td colSpan={4} className="py-4 text-muted">Bu dönemde adisyon yok.</td></tr>}</tbody></table>
+          {byCat.size > 0 && <p className="text-[12.5px] text-muted">{[...byCat].map(([c, v]) => `${CATEGORY[c]} ${tl(v)}`).join(" · ")}</p>}
+        </Card>
+        <Card>
           <CardTitle>Paket bazında satış</CardTitle>
           <table className="w-full text-left text-[14.5px]"><thead><tr className="text-[12px] text-subtle"><th className="border-b border-line py-2.5">PAKET</th><th className="border-b border-line py-2.5 text-right">ADET</th><th className="border-b border-line py-2.5 text-right">TUTAR</th></tr></thead>
             <tbody>{[...byPkg].sort((a, b) => b[1].sum - a[1].sum).map(([n, r]) => <tr key={n}><td className="border-b border-soft py-2">{n}</td><td className="border-b border-soft py-2 text-right">{r.n}</td><td className="border-b border-soft py-2 text-right font-semibold">{tl(r.sum)}</td></tr>)}
               {!byPkg.size && <tr><td colSpan={3} className="py-4 text-muted">Bu dönemde satış yok.</td></tr>}</tbody></table>
-          <p className="text-[13px] text-muted">Bar ve kırtasiye satışları POS sisteminde; burada yalnızca panelden yapılan satışlar var.</p>
+          <p className="text-[13px] text-muted">Satış anındaki tutarlar; havaleli taksitler tahsil edildikçe gelir kaynaklarına yansır.</p>
         </Card>
         <Card>
           <CardTitle>Günlük giriş</CardTitle>

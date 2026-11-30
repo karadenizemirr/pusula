@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { scan, sellSingleEntry, type ScanResult } from "./actions";
+import { endFreezeNow, scan, sellSingleEntry, type ScanResult } from "./actions";
 import { ArrowDownLeft, ArrowUpRight, Ban, QrCode, SearchX, Ticket } from "lucide-react";
 import { Alert, Avatar, Button, Field, inputCls } from "@/components/ui";
 import { initials } from "@/lib/format";
@@ -10,6 +10,7 @@ export function KasaClient() {
   const [code, setCode] = useState("");
   const [hall, setHall] = useState<"odak" | "meydan">("odak");
   const [res, setRes] = useState<ScanResult | null>(null);
+  const [lastCode, setLastCode] = useState("");
   const [ticket, setTicket] = useState<{ qr: string; code: string } | null>(null);
   const [sellMsg, setSellMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -19,6 +20,7 @@ export function KasaClient() {
     e.preventDefault();
     const c = code;
     setCode("");
+    setLastCode(c);
     start(async () => { setRes(await scan(c, hall)); inputRef.current?.focus(); });
   };
 
@@ -47,7 +49,7 @@ export function KasaClient() {
         </div>
       </form>
 
-      {res && <ResultCard res={res} />}
+      {res && <ResultCard res={res} onUnfreeze={res.result === "denied" && res.freeze_id ? () => start(async () => setRes(await endFreezeNow(res.freeze_id!, lastCode, hall))) : undefined} />}
 
       <form action={(fd) => start(async () => { setSellMsg(null); const r = await sellSingleEntry(fd); if (r.ok) setTicket(r); else setSellMsg(r.message); })}
         className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
@@ -71,7 +73,7 @@ export function KasaClient() {
   );
 }
 
-function ResultCard({ res }: { res: ScanResult }) {
+function ResultCard({ res, onUnfreeze }: { res: ScanResult; onUnfreeze?: () => void }) {
   if (res.result === "error") return <Alert tone="error">{res.message}</Alert>;
   if (res.result === "not_found") return (
     <div role="alert" className="fade-in flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
@@ -95,7 +97,13 @@ function ResultCard({ res }: { res: ScanResult }) {
       <span className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[14px] font-bold ${res.result === "checked_in" ? "bg-brand text-white" : res.result === "checked_out" ? "bg-night text-white" : "bg-bad text-white"}`}>
         <Icon size={16} aria-hidden="true" />{res.result === "checked_in" ? "GİRİŞ" : res.result === "checked_out" ? "ÇIKIŞ" : "GİRİŞ YOK"}
       </span>
-      {res.result === "denied" && res.member_id && (
+      {res.result === "checked_in" && res.warning && (
+        <p role="alert" className="basis-full rounded-xl bg-warn-tint px-3.5 py-2.5 text-[13px] font-semibold text-warn">Uyarı: {res.warning}</p>
+      )}
+      {onUnfreeze && (
+        <button onClick={onUnfreeze} className="inline-flex h-10 items-center rounded-xl border border-line bg-white px-4 text-[14px] font-semibold hover:bg-soft">Dondurmayı bitir ve giriş yap</button>
+      )}
+      {res.result === "denied" && res.member_id && !onUnfreeze && (
         <Link href={`/paket-sat?uye=${res.member_id}`} className="inline-flex h-10 items-center rounded-xl bg-brand px-4 text-[14px] font-semibold text-white hover:bg-brand-dark">Paket yenile</Link>
       )}
     </div>

@@ -6,9 +6,9 @@ import { getOccupancy } from "@/lib/data";
 import { todayISO } from "@/lib/format";
 
 export type ScanResult =
-  | { result: "checked_in"; name: string; member_id?: string; days_left?: number; detail?: string; hall: string }
+  | { result: "checked_in"; name: string; member_id?: string; days_left?: number; detail?: string; warning?: string | null; hall: string }
   | { result: "checked_out"; name: string; member_id?: string; minutes?: number; detail?: string }
-  | { result: "denied"; name: string; member_id?: string; detail: string }
+  | { result: "denied"; name: string; member_id?: string; detail: string; freeze_id?: string }
   | { result: "not_found" }
   | { result: "error"; message: string };
 
@@ -41,4 +41,11 @@ export async function sellSingleEntry(formData: FormData): Promise<{ ok: true; q
   const qr = await QRCode.toDataURL(data.ticket_code!, { margin: 1, width: 220 });
   revalidatePath("/");
   return { ok: true, qr, code: data.ticket_code! };
+}
+
+export async function endFreezeNow(freezeId: string, code: string, hall: "odak" | "meydan"): Promise<ScanResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("end_freeze", { p_id: freezeId });
+  if (error) return { result: "error", message: error.message };
+  return scan(code, hall);
 }

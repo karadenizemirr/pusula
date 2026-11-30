@@ -5,14 +5,21 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, ScanLine, Users, CalendarClock, Lock, ListChecks, Package, BarChart3, Settings,
-  LogOut, Menu, X, Search, QrCode,
+  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee,
 } from "lucide-react";
 
 const GROUPS = [
   { title: "Operasyon", items: [
     { href: "/", label: "Bugün", icon: LayoutDashboard },
-    { href: "/kasa", label: "Kasa", icon: ScanLine },
+    { href: "/kasa", label: "Giriş-çıkış", icon: ScanLine },
+    { href: "/adisyon", label: "Adisyon", icon: ShoppingBasket },
     { href: "/uyeler", label: "Üyeler", icon: Users },
+    { href: "/on-kayitlar", label: "Ön kayıtlar", icon: Inbox },
+  ] },
+  { title: "Finans", items: [
+    { href: "/satislar", label: "Satışlar", icon: Receipt },
+    { href: "/tahsilatlar", label: "Tahsilatlar", icon: CalendarCheck2 },
+    { href: "/gun-sonu", label: "Gün sonu", icon: Vault },
   ] },
   { title: "Mekân", items: [
     { href: "/rezervasyonlar", label: "Rezervasyonlar", icon: CalendarClock },
@@ -21,11 +28,12 @@ const GROUPS = [
   ] },
   { title: "Yönetim", items: [
     { href: "/paketler", label: "Paketler", icon: Package },
+    { href: "/urunler", label: "Ürünler", icon: Coffee },
     { href: "/raporlar", label: "Raporlar", icon: BarChart3 },
     { href: "/ayarlar", label: "Ayarlar", icon: Settings },
   ] },
 ];
-const TITLES: [string, string][] = [["/kasa", "Kasa"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"]];
+const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"]];
 
 type Occ = { inside: number; total: number; pct: number; odak: number; meydan: number; capOdak: number; capMeydan: number };
 
@@ -33,28 +41,28 @@ export function Shell({ name, role, occ, children }: { name: string; role: strin
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
-  const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) || (h === "/kasa" && path.startsWith("/paket-sat")));
+  const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) || (h === "/uyeler" && path.startsWith("/paket-sat")));
   const title = path === "/" ? "Bugün" : TITLES.find(([p]) => path.startsWith(p))?.[1] ?? "Panel";
   const initials = name.split(" ").map((s) => s[0]).slice(0, 2).join("");
   const occTone = occ.pct >= 90 ? "bg-bad" : occ.pct >= 70 ? "bg-[#E0A100]" : "bg-ok";
 
   const nav = (
-    <nav aria-label="Ana menü" className="flex h-full flex-col gap-6 px-3 pb-4 pt-5">
+    <nav aria-label="Ana menü" className="flex h-full flex-col gap-4 px-3 pb-3 pt-5">
       <div className="flex items-center justify-between px-2">
         <Image src="/logo-beyaz.svg" alt="Pusula" width={124} height={29} priority />
         <button className="rounded-lg p-1.5 text-[#B9BCC8] hover:bg-white/10 lg:hidden" onClick={() => setOpen(false)} aria-label="Menüyü kapat"><X size={18} /></button>
       </div>
-      <div className="flex flex-1 flex-col gap-5 overflow-y-auto">
+      <div className="-mx-1 flex flex-1 flex-col gap-3.5 overflow-y-auto px-1 [scrollbar-width:thin]">
         {GROUPS.map((g) => (
           <div key={g.title} className="flex flex-col gap-0.5">
-            <span className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6E7183]">{g.title}</span>
+            <span className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#6E7183]">{g.title}</span>
             {g.items.map((n) => {
               const on = active(n.href);
               return (
                 <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
-                  className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] transition-colors ${on ? "bg-white/[0.08] font-semibold text-white" : "font-medium text-[#A9ACBA] hover:bg-white/[0.04] hover:text-white"}`}>
+                  className={`group relative flex items-center gap-3 rounded-xl px-3 py-[6px] text-[13.5px] transition-colors ${on ? "bg-white/[0.08] font-semibold text-white" : "font-medium text-[#A9ACBA] hover:bg-white/[0.04] hover:text-white"}`}>
                   {on && <span className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-accent" aria-hidden="true" />}
-                  <n.icon size={18} className={on ? "text-accent" : "text-[#6E7183] group-hover:text-[#A9ACBA]"} aria-hidden="true" />
+                  <n.icon size={17} className={on ? "text-accent" : "text-[#6E7183] group-hover:text-[#A9ACBA]"} aria-hidden="true" />
                   {n.label}
                 </Link>
               );
@@ -62,7 +70,7 @@ export function Shell({ name, role, occ, children }: { name: string; role: strin
           </div>
         ))}
       </div>
-      <div className="rounded-2xl bg-white/[0.05] p-3.5">
+      <div className="rounded-2xl bg-white/[0.05] p-3">
         <div className="flex items-center justify-between text-[12px] font-semibold text-[#A9ACBA]"><span>Şu an içeride</span><span className="flex items-center gap-1.5"><span className={`size-1.5 animate-pulse rounded-full ${occTone}`} aria-hidden="true" />Canlı</span></div>
         <div className="tnum mt-1 text-[22px] font-semibold text-white">{occ.inside}<span className="text-[14px] font-medium text-[#6E7183]"> / {occ.total}</span></div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className={`h-full rounded-full ${occTone}`} style={{ width: `${Math.min(100, occ.pct)}%` }} /></div>
@@ -80,15 +88,15 @@ export function Shell({ name, role, occ, children }: { name: string; role: strin
   );
 
   return (
-    <div className="min-h-screen lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-night lg:block">{nav}</aside>
+    <div className="min-h-screen lg:pl-64 print:pl-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-night lg:block print:!hidden">{nav}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button className="absolute inset-0 bg-night/50 backdrop-blur-[2px]" aria-label="Menüyü kapat" onClick={() => setOpen(false)} />
           <aside className="relative h-full w-72 bg-night shadow-pop">{nav}</aside>
         </div>
       )}
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
           <button className="rounded-lg p-2 text-muted hover:bg-soft lg:hidden" onClick={() => setOpen(true)} aria-label="Menüyü aç"><Menu size={20} /></button>
           <span className="text-[15px] font-semibold">{title}</span>

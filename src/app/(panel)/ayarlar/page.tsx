@@ -1,8 +1,9 @@
+import { capOf } from "@/lib/ops";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardTitle, PageHeader } from "@/components/ui";
 import { date } from "@/lib/format";
 import { currentStaff } from "@/lib/auth";
-import { AddStaffForm, CapacityForm } from "./forms";
+import { AddStaffForm, CapacityForm, RulesForm } from "./forms";
 import { updateStaff } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +13,12 @@ export default async function Ayarlar() {
   const supabase = await createClient();
   const me = await currentStaff();
   const admin = me?.role === "admin";
-  const [{ data: settings }, staffRes] = await Promise.all([
+  const [{ data: settings }, staffRes, active] = await Promise.all([
     supabase.from("settings").select("key, value"),
     admin ? supabase.rpc("list_staff") : Promise.resolve({ data: null }),
+    supabase.from("member_overview").select("id", { count: "exact", head: true }).in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]),
   ]);
+  const val = (k: string) => settings?.find((s) => s.key === k)?.value;
   const cap = (settings?.find((s) => s.key === "capacity")?.value as { odak: number; meydan: number }) ?? { odak: 48, meydan: 24 };
   const stop = Number(settings?.find((s) => s.key === "single_entry_stop_pct")?.value ?? 90);
   const staff = (staffRes.data ?? []) as { id: string; full_name: string; role: string; active: boolean; email: string; created_at: string }[];
@@ -24,6 +27,7 @@ export default async function Ayarlar() {
     <>
       <PageHeader title="Ayarlar" sub={admin ? "Değişiklikler hemen geçerli olur." : "Ayarları yalnızca yönetici değiştirebilir."} />
       <CapacityForm odak={cap.odak} meydan={cap.meydan} stop={stop} disabled={!admin} />
+      <RulesForm cap={capOf(val("member_cap"))} active={active.count ?? 0} referral={Number(val("referral_bonus_days") ?? 7)} discounts={(val("discounts") as { code: string; label: string; pct: number }[]) ?? []} disabled={!admin} />
       {admin && (
         <Card>
           <CardTitle>Personel</CardTitle>
