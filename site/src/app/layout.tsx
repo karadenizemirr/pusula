@@ -10,7 +10,7 @@ import { WhatsAppFab } from "@/components/whatsapp-fab";
 
 const inter = localFont({ src: "../fonts/Inter.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
 const unbounded = localFont({ src: "../fonts/Unbounded.woff2", variable: "--font-unbounded", weight: "200 900", display: "swap" });
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://pusula-site.vercel.app";
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://pusula-site-tawny.vercel.app";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getSite().catch(() => ({ site: null }));

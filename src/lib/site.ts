@@ -1,5 +1,5 @@
 import "server-only";
-export const SITE_URL = process.env.SITE_URL || "https://pusula-site.vercel.app";
+export const SITE_URL = process.env.SITE_URL || "https://pusula-site-tawny.vercel.app";
 // Panelde içerik değişince sitenin önbelleğini hemen tazeler.
 export async function revalidateSite() {
   const secret = process.env.REVALIDATE_SECRET;

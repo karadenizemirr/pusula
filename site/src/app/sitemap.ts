@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getPosts } from "@/lib/data";
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://pusula-site.vercel.app";
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://pusula-site-tawny.vercel.app";
 export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPosts().catch(() => []);
