@@ -7,6 +7,7 @@ import { MemberPicker } from "@/components/member-picker";
 import { date, time } from "@/lib/format";
 import { waLink } from "@/lib/ops";
 import { cancelEvent, register, removeRegistration, toggleAttend } from "../actions";
+import { setEventWeb } from "../../web/actions";
 import { KINDS } from "../form";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,13 @@ export default async function Etkinlik({ params }: { params: Promise<{ id: strin
             </div>); }) : <Empty icon={Users} title="Henüz kayıt yok" />}
         </Card>
         <div className="flex flex-col gap-4">
+          <Card>
+            <CardTitle sub="Kayıtlar bu listeye düşer">Web sitesi</CardTitle>
+            <form action={setEventWeb} className="flex flex-col gap-2.5"><input type="hidden" name="id" value={e.id} />
+              <label className="flex items-center gap-2.5 text-[14px]"><input type="checkbox" name="web_visible" defaultChecked={e.web_visible} className="size-4 accent-brand" />Sitede göster</label>
+              <label className="flex items-center gap-2.5 text-[14px]"><input type="checkbox" name="web_registration" defaultChecked={e.web_registration} className="size-4 accent-brand" />Siteden kayıt al</label>
+              <div><Button>Kaydet</Button></div></form>
+          </Card>
           <Card>
             <CardTitle>Üye kaydet</CardTitle>
             {full ? <p className="text-[13.5px] font-semibold text-warn">Kontenjan doldu.</p> : (

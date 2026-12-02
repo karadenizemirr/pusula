@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, ScanLine, Users, CalendarClock, Lock, ListChecks, Package, BarChart3, Settings,
-  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee, Calculator, TrendingUp, Boxes, UserCog, ScrollText, Megaphone, CalendarHeart, Trophy,
+  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee, Calculator, TrendingUp, Boxes, UserCog, ScrollText, Megaphone, CalendarHeart, Trophy, Globe, Newspaper, HelpCircle, Images, Tags,
 } from "lucide-react";
 
 const GROUPS = [
@@ -34,6 +34,13 @@ const GROUPS = [
     { href: "/etkinlikler", label: "Etkinlikler", icon: CalendarHeart },
     { href: "/siralama", label: "Sıralama", icon: Trophy },
   ] },
+  { title: "Web sitesi", items: [
+    { href: "/web", label: "Site ayarları", icon: Globe },
+    { href: "/web/duyurular", label: "Duyurular", icon: Newspaper },
+    { href: "/web/sss", label: "SSS", icon: HelpCircle },
+    { href: "/web/galeri", label: "Galeri", icon: Images },
+    { href: "/web/paketler", label: "Fiyat ve menü", icon: Tags },
+  ] },
   { title: "Yönetim", items: [
     { href: "/personel", label: "Personel", icon: UserCog },
     { href: "/paketler", label: "Paketler", icon: Package },
@@ -43,7 +50,7 @@ const GROUPS = [
     { href: "/ayarlar", label: "Ayarlar", icon: Settings },
   ] },
 ];
-const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"]];
+const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"], ["/web/duyurular", "Duyurular"], ["/web/sss", "SSS"], ["/web/galeri", "Galeri"], ["/web/paketler", "Fiyat ve menü"], ["/web", "Web sitesi"]];
 
 type Occ = { inside: number; total: number; pct: number; odak: number; meydan: number; capOdak: number; capMeydan: number };
 
@@ -51,7 +58,7 @@ export function Shell({ name, role, occ, onShift, clockAction, children }: { nam
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
-  const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h) || (h === "/uyeler" && path.startsWith("/paket-sat")));
+  const active = (h: string) => (h === "/" ? path === "/" : h === "/web" ? path === "/web" : path.startsWith(h) || (h === "/uyeler" && path.startsWith("/paket-sat")));
   const title = path === "/" ? "Bugün" : TITLES.find(([p]) => path.startsWith(p))?.[1] ?? "Panel";
   const initials = name.split(" ").map((s) => s[0]).slice(0, 2).join("");
   const occTone = occ.pct >= 90 ? "bg-bad" : occ.pct >= 70 ? "bg-[#E0A100]" : "bg-ok";

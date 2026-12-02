@@ -36,7 +36,7 @@ export async function copyWeek(f: FormData) {
 
 export async function savePermissions(_: unknown, f: FormData) {
   const supabase = await createClient();
-  const keys = ["reports", "stock", "expenses_add", "discounts", "messages", "events"];
+  const keys = ["reports", "stock", "expenses_add", "discounts", "messages", "events", "web"];
   const value = Object.fromEntries(keys.map((k) => [k, f.get(k) === "on"]));
   const { data, error } = await supabase.from("settings").update({ value, updated_at: new Date().toISOString() }).eq("key", "staff_permissions").select();
   if (error || !data?.length) return { error: "Yalnızca yönetici değiştirebilir." };

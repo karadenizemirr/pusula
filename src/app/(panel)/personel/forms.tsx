@@ -23,7 +23,7 @@ export function ShiftForm({ staff, days }: { staff: { id: string; full_name: str
   );
 }
 
-const PERMS: [string, string][] = [["reports", "Raporları görebilir"], ["stock", "Stok girişi, sayım ve fire yapabilir"], ["expenses_add", "Gider kaydedebilir (listeyi göremez)"], ["discounts", "Paket satışında indirim uygulayabilir"], ["messages", "Toplu WhatsApp mesajı gönderebilir"], ["events", "Etkinlik oluşturup yönetebilir"]];
+const PERMS: [string, string][] = [["reports", "Raporları görebilir"], ["stock", "Stok girişi, sayım ve fire yapabilir"], ["expenses_add", "Gider kaydedebilir (listeyi göremez)"], ["discounts", "Paket satışında indirim uygulayabilir"], ["messages", "Toplu WhatsApp mesajı gönderebilir"], ["events", "Etkinlik oluşturup yönetebilir"], ["web", "Web sitesi içeriğini düzenleyebilir"]];
 export function PermissionsForm({ value }: { value: Record<string, boolean> }) {
   const [s, action, pending] = useActionState(savePermissions, null);
   return (
