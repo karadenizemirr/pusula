@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { Bearing } from "./compass";
 
 type Kind = "primary" | "ghost" | "dark" | "yellow" | "light";
 const K: Record<Kind, string> = {
@@ -23,10 +24,10 @@ export function More({ href, children, light, external, className = "" }: { href
 export const Eyebrow = ({ children, light }: { children: React.ReactNode; light?: boolean }) => (
   <div className={`text-[15px] font-semibold sm:text-[17px] ${light ? "text-white/60" : "text-subtle"}`}>{children}</div>
 );
-export function SectionHead({ eyebrow, title, lead, light, center }: { eyebrow?: string; title: React.ReactNode; lead?: React.ReactNode; light?: boolean; center?: boolean }) {
+export function SectionHead({ eyebrow, title, lead, light, center, deg }: { eyebrow?: string; title: React.ReactNode; lead?: React.ReactNode; light?: boolean; center?: boolean; deg?: number }) {
   return (
     <div className={`flex flex-col gap-3 ${center ? "items-center text-center" : ""}`}>
-      {eyebrow && <Eyebrow light={light}>{eyebrow}</Eyebrow>}
+      {eyebrow && (deg != null ? <div className="pb-1"><Bearing deg={deg} label={eyebrow} light={light} /></div> : <Eyebrow light={light}>{eyebrow}</Eyebrow>)}
       <h2 className={`display text-[36px] leading-[1.08] sm:text-[48px] lg:text-[56px] ${light ? "text-white" : "text-ink"}`}>{title}</h2>
       {lead && <p className={`max-w-[680px] pt-1 text-[17px] leading-[1.5] sm:text-[21px] ${light ? "text-white/65" : "text-muted"}`}>{lead}</p>}
     </div>

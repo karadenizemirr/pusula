@@ -17,7 +17,7 @@ export default async function Menu() {
   const hasMember = d.menu.some((m) => m.member_price != null);
   return (
     <>
-      <PageHero eyebrow="Menü" title={<>Mola <span className="grad">burada</span> verilir.</>} lead="Her girişte bir çay ya da filtre kahve bizden. Fiyatlara KDV dahil." />
+      <PageHero eyebrow="Menü" title={<>Mola <span className="band">burada</span> verilir.</>} lead="Her girişte bir çay ya da filtre kahve bizden. Fiyatlara KDV dahil." />
       <section className="py-20">
         <Wrap className="grid gap-x-14 gap-y-12 md:grid-cols-2">
           {groups.map((g, gi) => (

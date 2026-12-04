@@ -25,7 +25,7 @@ export function Footer({ site }: { site?: Site }) {
           {col("Yasal", [["KVKK aydınlatma metni", "/kvkk"], ["Çerez politikası", "/cerez"]])}
         </div>
         <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-5 text-[12px] text-subtle">
-          <span>Telif hakkı © {new Date().getFullYear()} Pusula Kütüphane &amp; Kafe · Ardahan</span>
+          <span>Telif hakkı © {new Date().getFullYear()} Pusula Kütüphane &amp; Kafe · <span className="num text-[11px]">41°07′K 42°42′D</span> Ardahan</span>
           {site && <span>Hafta içi {site.hours_weekday} · Hafta sonu {site.hours_weekend}</span>}
         </div>
       </div>

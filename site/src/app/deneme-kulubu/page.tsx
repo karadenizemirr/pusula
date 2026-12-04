@@ -24,7 +24,7 @@ export default async function DenemeKulubu() {
         <Wrap className="relative grid items-center gap-14 pb-24 pt-16 lg:grid-cols-[1.15fr_1fr] lg:pt-24">
           <Reveal className="flex flex-col gap-7">
             <div className="text-[17px] font-semibold text-white/60">Deneme Kulübü</div>
-            <h1 className="display text-[48px] leading-[1.04] sm:text-[72px]">Sınavdan önce<br /><span className="grad-warm">sınavı yaşa.</span></h1>
+            <h1 className="display text-[48px] leading-[1.04] sm:text-[72px]">Sınavdan önce<br /><span className="text-accent">sınavı yaşa.</span></h1>
             <p className="max-w-[540px] text-[19px] leading-[1.45] text-white/65 sm:text-[21px]">Gerçek sınav saatinde, gözetmenli salonda, ayda 4 deneme. Sonucun 48 saat içinde sende ve velinde.</p>
             <div className="flex flex-wrap gap-3"><Btn href={kayit} external={ext} kind="yellow" big>Kulübe kayıt ol</Btn><Btn href={waLink(s.whatsapp, "Merhaba, deneme kulübü hakkında bilgi almak istiyorum.")} external kind="light" big>Bilgi al</Btn></div>
           </Reveal>
@@ -48,7 +48,7 @@ export default async function DenemeKulubu() {
         <Wrap className="flex flex-col gap-12">
           <Reveal><SectionHead eyebrow="Deneme günü" title="Gerçek sınavın provası." /></Reveal>
           <Stagger className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4" gap={0.12}>
-            {flow.map(([a, b, c], i) => <Item key={a}><div className={`flex flex-col gap-3 border-t border-line pt-5 ${i < 3 ? "" : ""}`}><span className="display grad text-[32px]">{a}</span><strong className="text-[17px]">{b}</strong><span className="text-[15px] leading-relaxed text-muted">{c}</span></div></Item>)}
+            {flow.map(([a, b, c], i) => <Item key={a}><div className={`flex flex-col gap-3 border-t border-line pt-5 ${i < 3 ? "" : ""}`}><span className="num text-[26px] text-brand">{a}</span><strong className="text-[17px]">{b}</strong><span className="text-[15px] leading-relaxed text-muted">{c}</span></div></Item>)}
           </Stagger>
         </Wrap>
       </section>

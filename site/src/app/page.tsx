@@ -10,6 +10,7 @@ import { LeadForm } from "@/components/lead-form";
 import { EventCard } from "@/components/event-card";
 import { Item, Reveal, Stagger } from "@/components/reveal";
 import { Btn, More, SectionHead, Wrap } from "@/components/ui";
+import { Hl } from "@/components/compass";
 
 export const revalidate = 300;
 
@@ -21,11 +22,14 @@ export default async function Home() {
   const photocopy = d.menu.find((m) => m.category === "fotokopi");
   const club = d.packages.filter((p) => ["club", "combo"].includes(p.kind));
   const interests = [...d.packages.filter((p) => ["single_entry", "membership"].includes(p.kind)).map((p) => p.name), ...(club.length ? ["Deneme kulübü"] : []), "Henüz karar vermedim"];
+  const acilis = d.discounts?.find((x) => x.code === "acilis");
+  const maxInst = Math.max(1, ...d.packages.map((p) => p.max_installments || 1));
+  const perks = ["Fiyatlara KDV dahil", ...(maxInst > 1 ? [`Yıllıkta ${maxInst} taksit`] : []), ...(acilis ? [`Ön kayda ilk ay %${acilis.pct} indirim`] : []), "Ödeme kasada"];
   const closing = s.hours_weekday.split(/[–-]/)[1]?.trim() || "00.00";
 
   return (
     <>
-      <Hero title={s.hero_title} sub={s.hero_sub} opening={s.opening_date} odak={cap.odak} />
+      <Hero title={s.hero_title} sub={s.hero_sub} opening={s.opening_date} odak={cap.odak} perks={perks} />
 
       {/* MANİFESTO */}
       <section className="py-28 sm:py-40">
@@ -35,11 +39,11 @@ export default async function Home() {
       {/* BENTO */}
       <section id="neden" className="pb-28 sm:pb-36">
         <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead eyebrow="Neden Pusula" title="Odaklanmak için her şey." /></Reveal>
+          <Reveal><SectionHead deg={0} eyebrow="Neden Pusula" title={<>Odaklanmak için <Hl>her şey.</Hl></>} /></Reveal>
           <Stagger className="grid gap-5 md:auto-rows-[minmax(380px,auto)] md:grid-cols-3">
             <Item className="relative min-h-[360px] overflow-hidden rounded-[28px] bg-night text-white md:col-span-2">
               <Image src="/img/odak-2.webp" alt="" fill sizes="(max-width: 768px) 100vw, 740px" className="object-cover opacity-80" />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/30 to-transparent" />
               <div className="relative flex flex-col gap-2 p-8 sm:p-10">
                 <span className="text-[15px] font-semibold text-white/70">Odak Salonu</span>
                 <h3 className="display max-w-[440px] text-[32px] leading-[1.08] sm:text-[40px]">Gerçek sessizlik.</h3>
@@ -52,8 +56,9 @@ export default async function Home() {
                 <h3 className="display text-[28px] leading-[1.1]">Her dakikan sayılır.</h3>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="display grad whitespace-nowrap text-[44px] leading-none sm:text-[40px] lg:text-[48px]"><CountUp minutes={252} /></span>
+                <span className="num whitespace-nowrap text-[36px] leading-none text-brand sm:text-[32px] lg:text-[38px]"><CountUp minutes={252} /></span>
                 <span className="text-[15px] text-muted">bugün çalıştın. Haftanı da görürsün.</span>
+                <span className="pt-1 text-[12px] text-subtle">Örnek görünüm</span>
               </div>
             </Item>
             <Item className="relative flex flex-col justify-between gap-8 rounded-[28px] bg-paper p-8 sm:p-10">
@@ -70,7 +75,7 @@ export default async function Home() {
                 <h3 className="display text-[28px] leading-[1.1]">Sınavdan önce, sınavı yaşa.</h3>
               </div>
               <div className="flex flex-col gap-1">
-                <span className="display grad-warm text-[64px] leading-none">{s.deneme?.tyt || "10.15"}</span>
+                <span className="num text-[56px] leading-none text-accent">{s.deneme?.tyt || "10.15"}</span>
                 <span className="text-[15px] text-white/65">Gerçek sınav saatinde, gözetmenli salonda.</span>
               </div>
               <More href="/deneme-kulubu" light className="relative z-20">Kulübü incele</More>
@@ -89,18 +94,18 @@ export default async function Home() {
 
       {/* ALANLAR */}
       <section id="alanlar" className="bg-white pb-28 sm:pb-36">
-        <Wrap className="mb-12"><Reveal><SectionHead eyebrow="Salon" title="Her ruh hâline bir masa." lead="Sessiz salonda odaklan, Meydan'da arkadaşınla soru çöz, molada kahveni al." /></Reveal></Wrap>
+        <Wrap className="mb-12"><Reveal><SectionHead deg={45} eyebrow="Salon" title={<>Her ruh hâline <Hl>bir masa.</Hl></>} lead="Sessiz salonda odaklan, Meydan'da arkadaşınla soru çöz, molada kahveni al." /></Reveal></Wrap>
         <SpaceCarousel odak={cap.odak} meydan={cap.meydan} />
       </section>
 
       {/* NASIL */}
       <section className="border-t border-line py-28 sm:py-36">
         <Wrap className="flex flex-col gap-16">
-          <Reveal><SectionHead center title="Üç adımda masandasın." /></Reveal>
+          <Reveal><SectionHead center deg={90} eyebrow="Nasıl çalışır" title="Üç adımda masandasın." /></Reveal>
           <Stagger className="grid gap-12 text-center md:grid-cols-3 md:gap-8" gap={0.12}>
             {[["Paketini al.", "Kasada ya da ön kayıtla. Üyeliğin QR kodla tanımlanır: kart ya da telefon."], ["QR'ını okut.", "Girişte okut, ikramını al. Odak ya da Meydan, yerini sen seç ya da önceden ayır."], ["Çıkışta tekrar okut.", "Bugün kaç saat çalıştığın kaydedilir. Haftanı gör, hedefini büyüt."]].map(([t, x], i) => (
               <Item key={t} className="flex flex-col items-center gap-3">
-                <span className="display grad text-[72px] leading-none">{i + 1}</span>
+                <span className="num text-[44px] leading-none text-brand">0{i + 1}</span>
                 <h3 className="text-[21px] font-semibold tracking-[-0.02em]">{t}</h3>
                 <p className="max-w-[300px] text-[17px] leading-relaxed text-muted">{x}</p>
               </Item>
@@ -112,7 +117,7 @@ export default async function Home() {
       {/* FİYATLAR */}
       <section id="fiyatlar" className="bg-paper py-28 sm:py-36">
         <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead center eyebrow="Fiyatlar" title="Ne kadar gelirsen, o kadar ucuz." lead="Tüm fiyatlara KDV dahil. Nakit, kart ve havale geçerli." /></Reveal>
+          <Reveal><SectionHead center deg={135} eyebrow="Fiyatlar" title={<>Ne kadar gelirsen, <Hl>o kadar ucuz.</Hl></>} lead="Tüm fiyatlara KDV dahil. Nakit, kart ve havale geçerli." /></Reveal>
           <Reveal><PriceSwitch packages={d.packages} /></Reveal>
           {(locker || photocopy || s.show_menu) && (
             <Reveal className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] text-muted">
@@ -127,10 +132,10 @@ export default async function Home() {
       {/* DENEME KULÜBÜ */}
       <section id="deneme" className="bg-night py-28 text-white sm:py-36">
         <Wrap className="flex flex-col items-center gap-16">
-          <Reveal><SectionHead center light eyebrow="Deneme Kulübü" title={<>Deneme günü.<br /><span className="text-white/45">Gerçek sınavın provası.</span></>} lead="YKS ve LGS adayları için gözetmenli salonda deneme. Sezonluk kulübe yazıl ya da her denemeye tek tek gir." /></Reveal>
+          <Reveal><SectionHead center light deg={180} eyebrow="Deneme Kulübü" title={<>Deneme günü.<br /><span className="text-white/45">Gerçek sınavın provası.</span></>} lead="YKS ve LGS adayları için gözetmenli salonda deneme. Sezonluk kulübe yazıl ya da her denemeye tek tek gir." /></Reveal>
           <Stagger className="grid w-full gap-10 text-center sm:grid-cols-3">
             {[[s.deneme?.tyt || "10.15", "TYT pazar, LGS cumartesi " + (s.deneme?.lgs || "10.00")], ["75 dk", "Telefonlar kutuda, ilk 75 dakika çıkış yok"], ["48 sa", "İçinde net, konu analizi ve Ardahan sıralaması"]].map(([a, b]) => (
-              <Item key={a} className="flex flex-col items-center gap-2"><span className="display grad-warm text-[56px] leading-none sm:text-[64px]">{a}</span><span className="max-w-[260px] text-[16px] text-white/65">{b}</span></Item>
+              <Item key={a} className="flex flex-col items-center gap-2"><span className="num text-[44px] leading-none text-accent sm:text-[52px]">{a}</span><span className="max-w-[260px] text-[16px] text-white/65">{b}</span></Item>
             ))}
           </Stagger>
           <Reveal className="w-full max-w-[760px] border-t border-white/15">
@@ -145,7 +150,7 @@ export default async function Home() {
       {d.events.length > 0 && (
         <section className="py-28 sm:py-36">
           <Wrap className="flex flex-col gap-12">
-            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead eyebrow="Etkinlikler" title="Yakında Pusula'da." /><More href="/etkinlikler">Tümünü gör</More></Reveal>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead deg={200} eyebrow="Etkinlikler" title="Yakında Pusula'da." /><More href="/etkinlikler">Tümünü gör</More></Reveal>
             <Stagger className="grid gap-5 lg:grid-cols-2">{d.events.slice(0, 4).map((e) => <Item key={e.id} className="h-full"><EventCard e={e} /></Item>)}</Stagger>
           </Wrap>
         </section>
@@ -154,7 +159,7 @@ export default async function Home() {
       {/* GÜVEN */}
       <section id="veliler" className="py-28 sm:py-36">
         <Wrap className="flex flex-col gap-14">
-          <Reveal><SectionHead center eyebrow="Veliler ve kurallar" title="Güvenli. Düzenli. Sessiz." lead="Pusula bir eğitim kurumu değil, bir çalışma yeri. Ders anlatılmaz; herkes kendi çalışmasını sessiz ve denetimli bir ortamda yapar." /></Reveal>
+          <Reveal><SectionHead center deg={225} eyebrow="Veliler ve kurallar" title={<>Güvenli. Düzenli. <Hl>Sessiz.</Hl></>} lead="Pusula bir eğitim kurumu değil, bir çalışma yeri. Ders anlatılmaz; herkes kendi çalışmasını sessiz ve denetimli bir ortamda yapar." /></Reveal>
           <div className="grid gap-5 lg:grid-cols-2">
             <Reveal className="flex flex-col gap-8 rounded-[28px] bg-paper p-8 sm:p-10">
               <h3 className="text-[24px] font-semibold tracking-[-0.02em]">Veliler için</h3>
@@ -221,7 +226,7 @@ export default async function Home() {
       {d.faqs.length > 0 && (
         <section id="sss" className="border-t border-line py-28 sm:py-36">
           <Wrap className="flex max-w-[860px] flex-col gap-12">
-            <Reveal><SectionHead center title="Sık sorulanlar." /></Reveal>
+            <Reveal><SectionHead center deg={270} eyebrow="Sorular" title="Sık sorulanlar." /></Reveal>
             <Reveal><Faq items={d.faqs} /></Reveal>
             <Reveal className="text-center"><More href={waLink(s.whatsapp)} external>Cevabı yok mu? WhatsApp&apos;tan sor</More></Reveal>
           </Wrap>
@@ -232,7 +237,7 @@ export default async function Home() {
       <section id="onkayit" className="bg-paper py-28 sm:py-36">
         <Wrap className="grid items-start gap-14 lg:grid-cols-[1fr_1.3fr]">
           <Reveal className="flex flex-col gap-10 lg:sticky lg:top-24">
-            <div id="iletisim"><SectionHead eyebrow="Ön kayıt" title="Yerini şimdiden ayır." lead={s.banner?.active && s.banner.text ? s.banner.text : undefined} /></div>
+            <div id="iletisim"><SectionHead deg={360} eyebrow="Hedef" title={<>Yerini <Hl>şimdiden</Hl> ayır.</>} lead={s.banner?.active && s.banner.text ? s.banner.text : undefined} /></div>
             <ul className="flex flex-col gap-6">
               {s.phone && <Info icon={<Phone size={19} aria-hidden="true" />} t="Telefon" v={<a href={telLink(s.phone)} className="hover:underline">{s.phone}</a>} />}
               <Info icon={<MessageCircle size={19} aria-hidden="true" />} t="WhatsApp" v={<a href={waLink(s.whatsapp)} target="_blank" rel="noreferrer" className="hover:underline">Mesaj gönder</a>} />

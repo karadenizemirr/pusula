@@ -17,7 +17,8 @@ const NAV = [
 const MORE = [{ href: "/menu", label: "Menü" }, { href: "/duyurular", label: "Duyurular" }, { href: "/#sss", label: "Sık sorulanlar" }];
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Header({ site }: { site?: Site }) {
+export function Header({ site, hasEvents = true }: { site?: Site; hasEvents?: boolean }) {
+  const nav = NAV.filter((n) => hasEvents || n.href !== "/etkinlikler");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
@@ -32,7 +33,7 @@ export function Header({ site }: { site?: Site }) {
         <div className="mx-auto flex h-[52px] max-w-[1120px] items-center justify-between gap-6 px-5 sm:px-8">
           <Link href="/" aria-label="Pusula ana sayfa" className="shrink-0"><Logo className="h-[18px]" /></Link>
           <nav aria-label="Ana menü" className="hidden items-center gap-8 md:flex">
-            {NAV.map((n) => {
+            {nav.map((n) => {
               const active = !n.href.includes("#") && path.startsWith(n.href);
               return <Link key={n.href} href={n.href} className={`text-[13px] transition-colors ${active ? "text-ink" : "text-ink/70 hover:text-ink"}`}>{n.label}</Link>;
             })}
@@ -51,7 +52,7 @@ export function Header({ site }: { site?: Site }) {
           {open && (
             <motion.div initial={{ height: 0 }} animate={{ height: "calc(100dvh - 52px)" }} exit={{ height: 0 }} transition={{ duration: 0.45, ease }} className="overflow-hidden bg-white md:hidden" role="dialog" aria-modal="true" aria-label="Menü">
               <nav className="flex flex-col px-8 pb-10 pt-4">
-                {NAV.map((n, i) => (
+                {nav.map((n, i) => (
                   <motion.div key={n.href} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.035, duration: 0.35 }}>
                     <Link href={n.href} onClick={() => setOpen(false)} className="block py-2 text-[28px] font-semibold tracking-[-0.03em]">{n.label}</Link>
                   </motion.div>

@@ -1,11 +1,12 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, animate, motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Pkg } from "@/lib/data";
 import { tl } from "@/lib/format";
 import { Btn, More } from "./ui";
+import { HeroMark } from "./compass";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -19,27 +20,33 @@ function useCountdown(target: string | null) {
   return { d: Math.floor(diff / 864e5), h: Math.floor(diff / 36e5) % 24, m: Math.floor(diff / 6e4) % 60 };
 }
 
-export function Hero({ title, sub, opening, odak }: { title: string; sub: string; opening: string | null; odak: number }) {
+export function Hero({ title, sub, opening, odak, perks = [] }: { title: string; sub: string; opening: string | null; odak: number; perks?: string[] }) {
   const img = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: img, offset: ["start end", "start 0.15"] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
   const radius = useTransform(scrollYProgress, [0, 1], [44, 28]);
   const inner = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
   const cd = useCountdown(opening);
+  const [lit, setLit] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLit(true), 900); return () => clearTimeout(t); }, []);
   const words = title.trim().split(/\s+/);
   return (
-    <section className="overflow-hidden bg-white">
-      <div className="mx-auto flex max-w-[980px] flex-col items-center gap-5 px-5 pb-14 pt-14 text-center sm:px-8 sm:pt-24">
+    <section className="relative overflow-hidden bg-white">
+      <div aria-hidden="true" className="dots pointer-events-none absolute inset-x-0 top-0 h-[720px]" />
+      <div className="relative mx-auto flex max-w-[980px] flex-col items-center gap-5 px-5 pb-14 pt-12 text-center sm:px-8 sm:pt-20">
+        <HeroMark />
         <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="text-[17px] font-semibold text-subtle sm:text-[19px]">Pusula Kütüphane &amp; Kafe · Ardahan</motion.p>
         <h1 className="display text-[56px] leading-[1.02] sm:text-[88px] lg:text-[104px]">
           {[words.slice(0, 1), words.slice(1)].filter((g) => g.length).map((g, gi) => (
             <span key={gi} className="inline-block whitespace-nowrap">
-              {g.map((w, k) => (
-                <motion.span key={k} className={`inline-block ${gi === 1 || words.length === 1 ? "grad" : ""}`} initial={{ opacity: 0, y: 24, filter: "blur(12px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.9, ease, delay: 0.1 + (gi + k) * 0.09 }}>
-                  {w}{k < g.length - 1 && " "}
-                </motion.span>
-              ))}
-              {gi === 0 && words.length > 1 && " "}
+              <span className={gi === 1 || words.length === 1 ? `hl ${lit ? "in" : ""}` : ""}>
+                {g.map((w, k) => (
+                  <motion.span key={k} className="inline-block" initial={{ opacity: 0, y: 24, filter: "blur(12px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.9, ease, delay: 0.1 + (gi + k) * 0.09 }}>
+                    {w}{k < g.length - 1 && "\u00A0"}
+                  </motion.span>
+                ))}
+              </span>
+              {gi === 0 && words.length > 1 && "\u00A0"}
             </span>
           ))}
         </h1>
@@ -48,6 +55,11 @@ export function Hero({ title, sub, opening, odak }: { title: string; sub: string
           <Btn href="#onkayit" big>Ön kayıt ol</Btn>
           <More href="#fiyatlar">Fiyatları gör</More>
         </motion.div>
+        {perks.length > 0 && (
+          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }} className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-1 text-[14px] text-muted">
+            {perks.map((p) => <li key={p} className="flex items-center gap-1.5"><Check size={15} strokeWidth={2.4} className="text-brand" aria-hidden="true" />{p}</li>)}
+          </motion.ul>
+        )}
         {cd && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="tnum text-[15px] text-subtle" aria-live="off">
             Açılışa <b className="font-semibold text-ink">{cd.d} gün {cd.h} saat {cd.m} dakika</b>
@@ -73,7 +85,9 @@ export function Hero({ title, sub, opening, odak }: { title: string; sub: string
 /* ───────── KELİME KELİME AÇILAN METİN ───────── */
 function Word({ p, r, children, hi }: { p: MotionValue<number>; r: [number, number]; children: string; hi?: boolean }) {
   const o = useTransform(p, r, [0.14, 1]);
-  return <motion.span style={{ opacity: o }} className={hi ? "text-brand" : ""}>{children} </motion.span>;
+  const [on, setOn] = useState(false);
+  useMotionValueEvent(p, "change", (v) => { if (hi) setOn(v >= r[1]); });
+  return <><motion.span style={{ opacity: o }} className={hi ? `hl ${on ? "in" : ""}` : ""}>{children}</motion.span>{" "}</>;
 }
 export function ScrollWords({ text }: { text: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -94,7 +108,7 @@ export function CountUp({ minutes }: { minutes: number }) {
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const [v, setV] = useState(0);
   useEffect(() => { if (!inView) return; const c = animate(0, to, { duration: 1.6, ease, onUpdate: (x) => setV(Math.round(x)) }); return () => c.stop(); }, [inView, to]);
-  return <span ref={ref} className="tnum">{fmtDur(v)}</span>;
+  return <span ref={ref}>{fmtDur(v)}</span>;
 }
 
 /* ───────── MİNİ MASA HARİTASI (bento) ───────── */
@@ -106,7 +120,7 @@ export function MiniSeats() {
     <div ref={ref} className="grid grid-cols-7 gap-2" aria-hidden="true">
       {Array.from({ length: 28 }, (_, i) => (
         <motion.span key={i} initial={{ opacity: 0, scale: 0.6 }} animate={inView ? { opacity: 1, scale: 1 } : {}} transition={{ delay: i * 0.025, duration: 0.4, ease }}
-          className={`aspect-[4/3] rounded-md ${i === 10 ? "bg-brand ring-4 ring-brand/20" : taken.has(i) ? "bg-[#D2D2D7]" : "border-[1.5px] border-brand/50 bg-white"}`} />
+          className={`aspect-[4/3] rounded-md ${i === 10 ? "bg-accent ring-4 ring-accent/30" : taken.has(i) ? "bg-[#D2D2D7]" : "border-[1.5px] border-brand/50 bg-white"}`} />
       ))}
     </div>
   );
@@ -155,6 +169,8 @@ export function SpaceCarousel({ odak, meydan }: { odak: number; meydan: number }
 }
 
 /* ───────── FİYATLAR ───────── */
+/** Fiyat kartından forma paket aktarır */
+export const pickPackage = (name: string) => window.dispatchEvent(new CustomEvent("pusula:paket", { detail: name }));
 const per = (p: Pkg) => p.kind === "single_entry" ? "Kapanışa kadar" : p.duration_days === 30 ? "30 gün" : p.duration_days === 365 ? "12 ay" : p.duration_days ? `${p.duration_days} gün` : "";
 export function PriceSwitch({ packages }: { packages: Pkg[] }) {
   const groups = [
@@ -176,6 +192,7 @@ export function PriceSwitch({ packages }: { packages: Pkg[] }) {
           ))}
         </div>
       )}
+      <p className="-mt-4 max-w-[620px] text-center text-[15px] text-muted">{cur.k === "uyelik" ? "Her gün geliyorsan aylık, sınav yılındaysan yıllık en ekonomik seçenek. Sabahları çalışanlara sabah üyeliği." : "Önce bir gün dene. Haftada 2–3 gün geliyorsan 10'lu kart girişi 180 ₺'ye düşürür."}</p>
       <AnimatePresence mode="wait">
         <motion.div key={cur.k} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease }}
           className={`grid w-full gap-5 ${cur.items.length >= 3 ? "md:grid-cols-3" : "mx-auto max-w-[760px] md:grid-cols-2"}`}>
@@ -193,7 +210,7 @@ export function PriceSwitch({ packages }: { packages: Pkg[] }) {
                 </ul>
               )}
               <div className="mt-auto flex flex-col gap-2 pt-2">
-                <Btn href="/#onkayit" kind={p.highlight ? "primary" : "ghost"} className="w-full">Ön kayıt ol</Btn>
+                <a href="#onkayit" onClick={() => pickPackage(p.name)} className={`inline-flex min-h-10 w-full items-center justify-center rounded-full text-[15px] font-medium transition-colors ${p.highlight ? "bg-brand text-white hover:bg-brand-dark" : "border border-brand text-brand hover:bg-brand hover:text-white"}`}>{p.name} için ön kayıt</a>
                 {p.max_installments > 1 && <p className="text-center text-[13px] text-subtle">Karta {p.max_installments} taksit</p>}
               </div>
             </article>
