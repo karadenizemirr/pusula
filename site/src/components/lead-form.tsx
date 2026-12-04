@@ -32,7 +32,7 @@ export function LeadForm({ exams, packages, note }: { exams: string[]; packages:
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-2 text-[14px] font-semibold">Ad soyad<input name="name" required minLength={3} autoComplete="name" placeholder="Adın ve soyadın" className={field} /></label>
               <label className="flex flex-col gap-2 text-[14px] font-semibold">Telefon<input name="phone" required type="tel" inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" className={field} /></label>
-              <label className="flex flex-col gap-2 text-[14px] font-semibold">Hazırlandığın sınav
+              <label className="flex flex-col gap-2 text-[14px] font-semibold">Hazırlandığın sınav <span className="font-normal text-muted">(varsa)</span>
                 <select name="exam" defaultValue="" className={field}><option value="">Seç</option>{exams.map((e) => <option key={e} value={e}>{e}</option>)}</select></label>
               <div className="flex flex-col justify-end gap-2">
                 <label className="flex min-h-[52px] items-center gap-2.5 text-[15px] text-ink"><input type="checkbox" checked={minor} onChange={(e) => setMinor(e.target.checked)} className="size-5 accent-brand" />18 yaşından küçüğüm</label>

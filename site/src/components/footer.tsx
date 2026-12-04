@@ -20,7 +20,7 @@ export function Footer({ site }: { site?: Site }) {
         <p className="border-b border-line pb-5 text-[12px] leading-relaxed text-subtle">Fiyatlara KDV dahildir. Pusula bir çalışma alanıdır; ders ya da özel öğretim hizmeti verilmez. Mekân görselleri 3D tasarım çalışmasıdır.</p>
         <div className="flex flex-wrap gap-x-12 gap-y-8">
           {col("Pusula", [["Salon", "/#alanlar"], ["Fiyatlar", "/#fiyatlar"], ["Masa rezervasyonu", "/rezervasyon"], ["Menü", "/menu"]])}
-          {col("Topluluk", [["Deneme Kulübü", "/deneme-kulubu"], ["Etkinlikler", "/etkinlikler"], ["Duyurular", "/duyurular"], ["Sık sorulanlar", "/#sss"]])}
+          {col("Topluluk", [["Deneme Kulübü", "/deneme-kulubu"], ["Etkinlikler", "/etkinlikler"], ["Duyurular", "/etkinlikler#duyurular"], ["Blog", "/blog"], ["Sık sorulanlar", "/#sss"]])}
           {iletisim.length > 0 && col("İletişim", iletisim)}
           {col("Yasal", [["KVKK aydınlatma metni", "/kvkk"], ["Çerez politikası", "/cerez"]])}
         </div>

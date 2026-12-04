@@ -1,18 +1,25 @@
 import Image from "next/image";
-import Link from "next/link";
-import { BarChart3, BellRing, CalendarClock, Clock, CreditCard, GlassWater, MapPin, MessageCircle, Phone, QrCode, ShieldCheck, Smartphone, Trophy, UtensilsCrossed, VolumeX } from "lucide-react";
+import { BarChart3, BellRing, BookOpen, GraduationCap, Laptop, Library, CalendarClock, Clock, CreditCard, GlassWater, MapPin, MessageCircle, Phone, QrCode, ShieldCheck, Smartphone, Trophy, UtensilsCrossed, VolumeX } from "lucide-react";
 import { getSite } from "@/lib/data";
-import { fmt, hm, telLink, tl, waLink } from "@/lib/format";
+import { hm, telLink, tl, waLink } from "@/lib/format";
 import { CountUp, Hero, MiniSeats, PriceSwitch, ScrollWords, SpaceCarousel } from "@/components/home";
 import { Faq } from "@/components/faq";
 import { Gallery } from "@/components/gallery";
 import { LeadForm } from "@/components/lead-form";
 import { EventCard } from "@/components/event-card";
+import { PostCard } from "@/components/post-card";
 import { Item, Reveal, Stagger } from "@/components/reveal";
 import { Btn, More, SectionHead, Wrap } from "@/components/ui";
 import { Hl } from "@/components/compass";
 
 export const revalidate = 300;
+
+const AUDIENCE = [
+  { I: GraduationCap, t: "Sınava hazırlananlar", x: "YKS, LGS, KPSS ya da ALES: sessiz salon, düzenli gün ve gerçek sınav provası.", c: ["YKS", "LGS", "KPSS", "ALES"], href: "/deneme-kulubu", l: "Deneme Kulübü" },
+  { I: Library, t: "Üniversite öğrencileri", x: "Vize-final haftası, ödev, proje ya da tez. Tek başına Odak'ta, grupla Meydan'da.", c: ["Vize-final", "Proje", "Tez"], href: "/rezervasyon", l: "Masanı ayır" },
+  { I: Laptop, t: "Uzaktan ve serbest çalışanlar", x: "Evden çıkmak isteyenlere priz, Wi-Fi, lambalı masa ve gün boyu kahve.", c: ["Wi-Fi", "Priz", "Kahve"], href: "/#fiyatlar", l: "Fiyatlar" },
+  { I: BookOpen, t: "Okumayı sevenler", x: "Okuma köşesinde kitabın ve kahvenle sakin bir saat; arada bir de kitap sohbetleri.", c: ["Okuma köşesi", "Kitap sohbeti"], href: "/etkinlikler", l: "Etkinlikler" },
+];
 
 export default async function Home() {
   const d = await getSite();
@@ -25,6 +32,7 @@ export default async function Home() {
   const acilis = d.discounts?.find((x) => x.code === "acilis");
   const maxInst = Math.max(1, ...d.packages.map((p) => p.max_installments || 1));
   const perks = ["Fiyatlara KDV dahil", ...(maxInst > 1 ? [`Yıllıkta ${maxInst} taksit`] : []), ...(acilis ? [`Ön kayda ilk ay %${acilis.pct} indirim`] : []), "Ödeme kasada"];
+  const blog = d.posts.filter((p) => p.kind === "blog").slice(0, 3);
   const closing = s.hours_weekday.split(/[–-]/)[1]?.trim() || "00.00";
 
   return (
@@ -36,10 +44,30 @@ export default async function Home() {
         <Wrap><ScrollWords text="Evde dikkat dağılır. Kafede gürültü çok. Pusula ikisinin arasında: *ciddi *bir *çalışma *yeri, ama soğuk değil." /></Wrap>
       </section>
 
+      {/* KİMLER İÇİN */}
+      <section id="kimler" className="pb-28 sm:pb-36">
+        <Wrap className="flex flex-col gap-12">
+          <Reveal><SectionHead deg={0} eyebrow="Kimler için" title={<>Çalışmak isteyen <Hl>herkese.</Hl></>} lead="Sınav yılında da olsan, tezini yazıyor ya da uzaktan çalışıyor da olsan, sadece kitabını okumak da istesen: masan, kahven ve sessizliğin burada." /></Reveal>
+          <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {AUDIENCE.map((a) => (
+              <Item key={a.t} className="h-full">
+                <article className="flex h-full flex-col gap-4 rounded-[28px] bg-paper p-7">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-white text-brand"><a.I size={22} aria-hidden="true" /></span>
+                  <h3 className="text-[21px] font-semibold leading-snug tracking-[-0.02em]">{a.t}</h3>
+                  <p className="text-[15px] leading-relaxed text-muted">{a.x}</p>
+                  <div className="mt-auto flex flex-wrap gap-1.5 pt-1">{a.c.map((c) => <span key={c} className="rounded-full bg-white px-2.5 py-1 text-[12.5px] text-muted">{c}</span>)}</div>
+                  {a.href && <More href={a.href} className="text-[15px]">{a.l}</More>}
+                </article>
+              </Item>
+            ))}
+          </Stagger>
+        </Wrap>
+      </section>
+
       {/* BENTO */}
       <section id="neden" className="pb-28 sm:pb-36">
         <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead deg={0} eyebrow="Neden Pusula" title={<>Odaklanmak için <Hl>her şey.</Hl></>} /></Reveal>
+          <Reveal><SectionHead deg={45} eyebrow="Neden Pusula" title={<>Odaklanmak için <Hl>her şey.</Hl></>} /></Reveal>
           <Stagger className="grid gap-5 md:auto-rows-[minmax(380px,auto)] md:grid-cols-3">
             <Item className="relative min-h-[360px] overflow-hidden rounded-[28px] bg-night text-white md:col-span-2">
               <Image src="/img/odak-2.webp" alt="" fill sizes="(max-width: 768px) 100vw, 740px" className="object-cover opacity-80" />
@@ -84,8 +112,10 @@ export default async function Home() {
               <Image src="/img/bar.webp" alt="" fill sizes="(max-width: 768px) 100vw, 370px" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-8 sm:p-10">
+                <span className="text-[15px] font-semibold text-white/70">Kahve barı</span>
                 <h3 className="display text-[28px] leading-[1.1]">Kahve bizden.</h3>
-                <p className="text-[15px] text-white/75">Üyelere her gün bir çay ya da filtre kahve. {closing}&apos;a kadar açığız.</p>
+                <p className="text-[15px] text-white/75">Çay, filtre kahve, latte. Üyelere her gün bir ikram; {closing}&apos;a kadar açığız.</p>
+                {s.show_menu && <More href="/menu" light className="relative z-20 pt-1 text-[15px]">Menüye bak</More>}
               </div>
             </Item>
           </Stagger>
@@ -94,14 +124,14 @@ export default async function Home() {
 
       {/* ALANLAR */}
       <section id="alanlar" className="bg-white pb-28 sm:pb-36">
-        <Wrap className="mb-12"><Reveal><SectionHead deg={45} eyebrow="Salon" title={<>Her ruh hâline <Hl>bir masa.</Hl></>} lead="Sessiz salonda odaklan, Meydan'da arkadaşınla soru çöz, molada kahveni al." /></Reveal></Wrap>
+        <Wrap className="mb-12"><Reveal><SectionHead deg={90} eyebrow="Salon" title={<>Her ruh hâline <Hl>bir masa.</Hl></>} lead="Sessiz salonda odaklan, Meydan'da arkadaşınla soru çöz, molada kahveni al." /></Reveal></Wrap>
         <SpaceCarousel odak={cap.odak} meydan={cap.meydan} />
       </section>
 
       {/* NASIL */}
       <section className="border-t border-line py-28 sm:py-36">
         <Wrap className="flex flex-col gap-16">
-          <Reveal><SectionHead center deg={90} eyebrow="Nasıl çalışır" title="Üç adımda masandasın." /></Reveal>
+          <Reveal><SectionHead center deg={120} eyebrow="Nasıl çalışır" title="Üç adımda masandasın." /></Reveal>
           <Stagger className="grid gap-12 text-center md:grid-cols-3 md:gap-8" gap={0.12}>
             {[["Paketini al.", "Kasada ya da ön kayıtla. Üyeliğin QR kodla tanımlanır: kart ya da telefon."], ["QR'ını okut.", "Girişte okut, ikramını al. Odak ya da Meydan, yerini sen seç ya da önceden ayır."], ["Çıkışta tekrar okut.", "Bugün kaç saat çalıştığın kaydedilir. Haftanı gör, hedefini büyüt."]].map(([t, x], i) => (
               <Item key={t} className="flex flex-col items-center gap-3">
@@ -117,7 +147,7 @@ export default async function Home() {
       {/* FİYATLAR */}
       <section id="fiyatlar" className="bg-paper py-28 sm:py-36">
         <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead center deg={135} eyebrow="Fiyatlar" title={<>Ne kadar gelirsen, <Hl>o kadar ucuz.</Hl></>} lead="Tüm fiyatlara KDV dahil. Nakit, kart ve havale geçerli." /></Reveal>
+          <Reveal><SectionHead center deg={150} eyebrow="Fiyatlar" title={<>Ne kadar gelirsen, <Hl>o kadar ucuz.</Hl></>} lead="Tüm fiyatlara KDV dahil. Nakit, kart ve havale geçerli." /></Reveal>
           <Reveal><PriceSwitch packages={d.packages} /></Reveal>
           {(locker || photocopy || s.show_menu) && (
             <Reveal className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] text-muted">
@@ -203,21 +233,12 @@ export default async function Home() {
         </section>
       )}
 
-      {/* DUYURULAR */}
-      {d.posts.length > 0 && (
+      {/* BLOG */}
+      {blog.length > 0 && (
         <section className="border-t border-line py-28 sm:py-36">
           <Wrap className="flex flex-col gap-12">
-            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead eyebrow="Duyurular" title="Pusula'dan haberler." /><More href="/duyurular">Tümü</More></Reveal>
-            <Stagger className="grid gap-5 md:grid-cols-3">
-              {d.posts.slice(0, 3).map((p) => (
-                <Item key={p.slug} className="h-full">
-                  <Link href={`/duyurular/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-paper">
-                    <div className="relative aspect-[16/10] overflow-hidden">{p.cover_url ? <Image src={p.cover_url} alt="" fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <div className="flex size-full items-center justify-center bg-gradient-to-br from-brand to-violet"><span className="display text-[42px] text-white/90">P</span></div>}</div>
-                    <div className="flex flex-1 flex-col gap-2 p-7">{p.published_at && <span className="text-[13px] text-subtle">{fmt(p.published_at, { day: "numeric", month: "long", year: "numeric" })}</span>}<h3 className="text-[20px] font-semibold leading-snug tracking-[-0.02em]">{p.title}</h3>{p.excerpt && <p className="line-clamp-2 text-[15px] text-muted">{p.excerpt}</p>}</div>
-                  </Link>
-                </Item>
-              ))}
-            </Stagger>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead deg={250} eyebrow="Pusula Blog" title={<>Daha iyi çalışmak <Hl>için.</Hl></>} lead="Odaklanma, çalışma planı ve deneme analizi üzerine kısa, uygulanabilir yazılar." /><More href="/blog">Tüm yazılar</More></Reveal>
+            <Stagger className="grid gap-5 md:grid-cols-3">{blog.map((p) => <Item key={p.slug} className="h-full"><PostCard p={p} /></Item>)}</Stagger>
           </Wrap>
         </section>
       )}

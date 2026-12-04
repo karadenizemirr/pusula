@@ -2,9 +2,10 @@ import "server-only";
 
 export type Pkg = { code: string; name: string; kind: string; price: number; duration_days: number | null; freeze_days: number; max_installments: number; blurb: string | null; features: string[]; badge: string | null; highlight: boolean };
 export type MenuItem = { name: string; category: string; price: number; member_price: number | null; unit: string };
-export type Ev = { id: string; title: string; kind: string; starts_at: string; ends_at: string | null; location: string; description: string | null; capacity: number | null; registration: boolean; left: number | null };
-export type PostLite = { slug: string; title: string; excerpt: string | null; cover_url: string | null; published_at: string | null };
-export type Post = PostLite & { body: string };
+export type Ev = { id: string; title: string; kind: string; starts_at: string; ends_at: string | null; location: string; description: string | null; capacity: number | null; registration: boolean; left: number | null; registered?: number; cover_url?: string | null };
+export type PostLite = { slug: string; title: string; excerpt: string | null; cover_url: string | null; published_at: string | null; kind: "blog" | "duyuru"; category: string | null; pinned: boolean; minutes: number; likes: number; views: number };
+export type Post = PostLite & { body: string; event: Ev | null; related: PostLite[] };
+export type EventsData = { upcoming: Ev[]; past: Ev[]; news: PostLite[] };
 export type Site = {
   hero_title: string; hero_sub: string; opening_date: string | null; phone: string; whatsapp: string; address: string; map_url: string; instagram: string;
   hours_weekday: string; hours_weekend: string; hours_note: string;
@@ -27,8 +28,10 @@ export async function rpc<T>(fn: string, body: object = {}, cache = true): Promi
     const fs = await import("node:fs/promises");
     const all = JSON.parse(await fs.readFile(process.env.SITE_PREVIEW_DATA, "utf8"));
     if (fn === "site_data") return all as T;
-    if (fn === "site_posts") return all.posts as T;
-    if (fn === "site_post") return (all.posts.find((p: Post) => p.slug === (body as { p_slug: string }).p_slug) ?? null) as T;
+    const posts: Post[] = all.all_posts ?? all.posts;
+    if (fn === "site_posts") { const k = (body as { p_kind?: string }).p_kind; return posts.filter((p) => !k || p.kind === k) as T; }
+    if (fn === "site_post") { const p = posts.find((x) => x.slug === (body as { p_slug: string }).p_slug); return (p ? { ...p, event: all.events?.[0] ?? null, related: posts.filter((x) => x.kind === p.kind && x.slug !== p.slug).slice(0, 3) } : null) as T; }
+    if (fn === "site_events") return { upcoming: all.events ?? [], past: all.past_events ?? [], news: posts.filter((p) => p.kind === "duyuru") } as T;
     if (fn === "site_seat_map" && all.seat_map) return all.seat_map as T;
     return { ok: true } as T;
   }
@@ -44,5 +47,6 @@ export async function rpc<T>(fn: string, body: object = {}, cache = true): Promi
 }
 
 export const getSite = () => rpc<SiteData>("site_data");
-export const getPosts = () => rpc<PostLite[]>("site_posts");
+export const getPosts = (kind?: "blog" | "duyuru") => rpc<PostLite[]>("site_posts", { p_kind: kind ?? null });
+export const getEvents = () => rpc<EventsData>("site_events");
 export const getPost = (slug: string) => rpc<Post | null>("site_post", { p_slug: slug });

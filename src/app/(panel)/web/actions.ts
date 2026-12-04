@@ -77,14 +77,16 @@ export async function savePost(_: S, f: FormData): Promise<S> {
   const published = f.get("published") === "on";
   let cover: string | null | undefined;
   try { cover = await upload(f.get("cover") as File | null, "posts"); } catch (e) { return { error: (e as Error).message }; }
-  const row: Record<string, unknown> = { title, slug, excerpt: str(f, "excerpt") || null, body: String(f.get("body") ?? ""), published, updated_at: new Date().toISOString() };
+  const kind = str(f, "kind") === "blog" ? "blog" : "duyuru";
+  const row: Record<string, unknown> = { title, slug, excerpt: str(f, "excerpt") || null, body: String(f.get("body") ?? ""), published, updated_at: new Date().toISOString(),
+    kind, category: str(f, "category") || null, pinned: f.get("pinned") === "on", event_id: str(f, "event_id") || null };
   if (cover) row.cover_url = cover;
   if (f.get("remove_cover") === "on") row.cover_url = null;
   if (published && !str(f, "published_at")) row.published_at = new Date().toISOString();
   const { data: { user } } = await supabase.auth.getUser();
   const q = id ? supabase.from("posts").update(row).eq("id", id).select("id") : supabase.from("posts").insert({ ...row, created_by: user?.id }).select("id");
   const { data, error } = await q;
-  if (error) return { error: error.code === "23505" ? "Bu adres başka bir duyuruda kullanılıyor." : "Kaydedilemedi. Web sitesi yetkiniz olmayabilir." };
+  if (error) return { error: error.code === "23505" ? "Bu adres başka bir yazıda kullanılıyor." : "Kaydedilemedi. Web sitesi yetkiniz olmayabilir." };
   await done("/web/duyurular");
   if (!id && data?.[0]) redirect(`/web/duyurular/${data[0].id}?kaydedildi=1`);
   return { ok: published ? "Kaydedildi ve yayında." : "Taslak olarak kaydedildi." };

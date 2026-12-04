@@ -13,12 +13,13 @@ const NAV = [
   { href: "/rezervasyon", label: "Rezervasyon" },
   { href: "/deneme-kulubu", label: "Deneme Kulübü" },
   { href: "/etkinlikler", label: "Etkinlikler" },
+  { href: "/blog", label: "Blog" },
 ];
-const MORE = [{ href: "/menu", label: "Menü" }, { href: "/duyurular", label: "Duyurular" }, { href: "/#sss", label: "Sık sorulanlar" }];
+const MORE = [{ href: "/menu", label: "Menü" }, { href: "/etkinlikler#duyurular", label: "Duyurular" }, { href: "/#sss", label: "Sık sorulanlar" }];
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Header({ site, hasEvents = true }: { site?: Site; hasEvents?: boolean }) {
-  const nav = NAV.filter((n) => hasEvents || n.href !== "/etkinlikler");
+export function Header({ site }: { site?: Site }) {
+  const nav = NAV;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();

@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Coffee, Users } from "lucide-react";
 import type { Pkg } from "@/lib/data";
 import { tl } from "@/lib/format";
 import { Btn, More } from "./ui";
@@ -20,6 +20,11 @@ function useCountdown(target: string | null) {
   return { d: Math.floor(diff / 864e5), h: Math.floor(diff / 36e5) % 24, m: Math.floor(diff / 6e4) % 60 };
 }
 
+const SLIDES = [
+  { k: "odak", img: "/img/odak.webp", alt: "Odak Salonu: bölmeli bireysel masalar ve masa lambaları", cap: "masalık Odak Salonu · tam sessizlik" },
+  { k: "bar", img: "/img/bar.webp", alt: "Kahve barı", cap: "Kahve barı · çay, filtre kahve, latte" },
+  { k: "meydan", img: "/img/meydan.webp", alt: "Meydan: yuvarlak masalar", cap: "Meydan · birlikte çalış, soru çöz" },
+];
 export function Hero({ title, sub, opening, odak, perks = [] }: { title: string; sub: string; opening: string | null; odak: number; perks?: string[] }) {
   const img = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: img, offset: ["start end", "start 0.15"] });
@@ -27,6 +32,8 @@ export function Hero({ title, sub, opening, odak, perks = [] }: { title: string;
   const radius = useTransform(scrollYProgress, [0, 1], [44, 28]);
   const inner = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
   const cd = useCountdown(opening);
+  const [slide, setSlide] = useState(0);
+  useEffect(() => { const t = setInterval(() => setSlide((x) => (x + 1) % SLIDES.length), 4500); return () => clearInterval(t); }, []);
   const [lit, setLit] = useState(false);
   useEffect(() => { const t = setTimeout(() => setLit(true), 900); return () => clearTimeout(t); }, []);
   const words = title.trim().split(/\s+/);
@@ -69,12 +76,23 @@ export function Hero({ title, sub, opening, odak, perks = [] }: { title: string;
       <div className="mx-auto max-w-[1280px] px-3 pb-6 sm:px-6">
         <motion.div ref={img} style={{ scale, borderRadius: radius }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.3 }} className="relative aspect-[4/5] overflow-hidden bg-paper sm:aspect-[16/9]">
           <motion.div style={{ scale: inner }} className="absolute inset-0">
-            <Image src="/img/odak.webp" alt="Odak Salonu: bölmeli bireysel masalar ve masa lambaları" fill priority sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
+            <AnimatePresence initial={false}>
+              <motion.div key={slide} className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease }}>
+                <Image src={SLIDES[slide].img} alt={SLIDES[slide].alt} fill priority={slide === 0} sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
+              </motion.div>
+            </AnimatePresence>
           </motion.div>
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
-          <div className="absolute bottom-5 left-5 flex items-center gap-3 rounded-full border border-white/20 bg-white/15 py-2 pl-2 pr-4 text-white backdrop-blur-xl sm:bottom-7 sm:left-7">
-            <span className="flex size-8 items-center justify-center rounded-full bg-white text-[13px] font-semibold text-ink">{odak}</span>
-            <span className="text-[14px] font-medium">masalık Odak Salonu · tam sessizlik</span>
+          <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3 sm:inset-x-7 sm:bottom-7">
+            <AnimatePresence mode="wait">
+              <motion.div key={slide} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.4 }} className="flex items-center gap-3 rounded-full border border-white/20 bg-white/15 py-2 pl-2 pr-4 text-white backdrop-blur-xl">
+                <span className="num flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2 text-[12px] text-ink">{SLIDES[slide].k === "odak" ? odak : SLIDES[slide].k === "bar" ? <Coffee size={15} aria-hidden="true" /> : <Users size={15} aria-hidden="true" />}</span>
+                <span className="text-[14px] font-medium">{SLIDES[slide].cap}</span>
+              </motion.div>
+            </AnimatePresence>
+            <div className="hidden gap-1.5 sm:flex" role="tablist" aria-label="Görseller">
+              {SLIDES.map((x, i) => <button key={x.k} role="tab" aria-selected={i === slide} aria-label={x.cap} onClick={() => setSlide(i)} className={`h-2 rounded-full transition-all ${i === slide ? "w-6 bg-white" : "w-2 bg-white/50"}`} />)}
+            </div>
           </div>
         </motion.div>
       </div>

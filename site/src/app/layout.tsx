@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="font-sans">
         <MotionProvider>
           <a href="#icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">İçeriğe geç</a>
-          <Header site={site} hasEvents={!!data?.events.length} />
+          <Header site={site} />
           <main id="icerik">{children}</main>
           <Footer site={site} />
           {site?.whatsapp && <><WhatsAppFab number={site.whatsapp} /><MobileCta whatsapp={site.whatsapp} /></>}

@@ -94,19 +94,39 @@ export function SiteForm({ v }: { v: SiteVal }) {
   );
 }
 
-export function PostForm({ p }: { p?: { id: string; title: string; slug: string; excerpt: string | null; body: string; cover_url: string | null; published: boolean; published_at: string | null } }) {
+export type PostRow = { id: string; title: string; slug: string; excerpt: string | null; body: string; cover_url: string | null; published: boolean; published_at: string | null; kind: string; category: string | null; pinned: boolean; event_id: string | null };
+export function PostForm({ p, kind: k0, events = [], categories = [] }: { p?: PostRow; kind?: string; events?: { id: string; title: string; starts_at: string }[]; categories?: string[] }) {
+  const [kind, setKind] = useState(p?.kind ?? k0 ?? "blog");
   const [s, action, pending] = useActionState(savePost, null);
   return (
     <form action={action} className="flex flex-col gap-4">
       {p && <input type="hidden" name="id" value={p.id} />}
       {p?.published_at && <input type="hidden" name="published_at" value={p.published_at} />}
       <Card>
+        <div className="flex gap-2" role="radiogroup" aria-label="Tür">
+          {[["blog", "Blog yazısı"], ["duyuru", "Duyuru"]].map(([v, l]) => (
+            <label key={v} className={`flex min-h-10 cursor-pointer items-center rounded-xl border px-4 text-[14px] font-semibold ${kind === v ? "border-brand bg-brand-tint text-brand" : "border-line bg-white"}`}>
+              <input type="radio" name="kind" value={v} checked={kind === v} onChange={() => setKind(v)} className="sr-only" />{l}
+            </label>
+          ))}
+        </div>
         <Field label="Başlık"><input name="title" required defaultValue={p?.title} maxLength={120} className={inputCls + " text-[16px] font-semibold"} /></Field>
-        <Field label="Adres (sitede /duyurular/…)" hint="Boş bırakırsanız başlıktan oluşturulur."><input name="slug" defaultValue={p?.slug} className={inputCls} /></Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Kategori" hint={kind === "blog" ? "Örn. Çalışma teknikleri, Sınav rehberi" : "Örn. Açılış, Kampanya, Etkinlik"}>
+            <input name="category" list="post-cats" defaultValue={p?.category ?? ""} className={inputCls} /><datalist id="post-cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+          </Field>
+          <Field label={`Adres (sitede /${kind === "blog" ? "blog" : "duyurular"}/…)`} hint="Boş bırakırsanız başlıktan oluşturulur."><input name="slug" defaultValue={p?.slug} className={inputCls} /></Field>
+        </div>
         <Field label="Kısa özet" hint="Listede ve paylaşım önizlemesinde görünür."><textarea name="excerpt" defaultValue={p?.excerpt ?? ""} maxLength={240} className={area} /></Field>
         <Field label="Metin" hint="Paragrafların arasına boş satır bırakın. ## ile ara başlık, - ile liste yazabilirsiniz."><textarea name="body" defaultValue={p?.body} rows={14} className={area + " min-h-72 font-mono text-[13.5px]"} /></Field>
         <Field label="Kapak görseli"><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" className={inputCls + " py-2"} /></Field>
         {p?.cover_url && <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" name="remove_cover" className="accent-brand" />Mevcut kapağı kaldır</label>}
+        {kind === "duyuru" && events.length > 0 && (
+          <Field label="İlgili etkinlik" hint="Seçerseniz duyurunun altında kayıt kartı çıkar.">
+            <select name="event_id" defaultValue={p?.event_id ?? ""} className={inputCls}><option value="">Yok</option>{events.map((e) => <option key={e.id} value={e.id}>{new Date(e.starts_at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} · {e.title}</option>)}</select>
+          </Field>
+        )}
+        <Check name="pinned" label="Başa sabitle" def={p?.pinned} hint="Listelerde en üstte görünür." />
         <Check name="published" label="Yayında" def={p?.published} hint="İşaretli değilse taslak olarak kalır, sitede görünmez." />
         <Msg s={s} />
         <div><Button variant="primary" disabled={pending}>{pending ? "Kaydediliyor…" : "Kaydet"}</Button></div>

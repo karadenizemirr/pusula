@@ -55,3 +55,10 @@ export async function lookupReservation(_: LookupState, f: FormData): Promise<Lo
     return { ...r, cancelled: cancel };
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+export async function viewPost(slug: string) {
+  await rpc("web_post_view", { p_slug: slug }, false).catch(() => null);
+}
+export async function likePost(slug: string, on: boolean): Promise<number | null> {
+  try { return await rpc<number>("web_post_like", { p_slug: slug, p_on: on }, false); } catch { return null; }
+}

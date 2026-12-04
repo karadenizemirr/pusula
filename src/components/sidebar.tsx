@@ -37,7 +37,7 @@ const GROUPS = [
   ] },
   { title: "Web sitesi", items: [
     { href: "/web", label: "Site ayarları", icon: Globe },
-    { href: "/web/duyurular", label: "Duyurular", icon: Newspaper },
+    { href: "/web/duyurular", label: "Blog ve duyurular", icon: Newspaper },
     { href: "/web/sss", label: "SSS", icon: HelpCircle },
     { href: "/web/galeri", label: "Galeri", icon: Images },
     { href: "/web/paketler", label: "Fiyat ve menü", icon: Tags },
@@ -51,7 +51,7 @@ const GROUPS = [
     { href: "/ayarlar", label: "Ayarlar", icon: Settings },
   ] },
 ];
-const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rota odası"], ["/masalar", "Masa rezervasyonu"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"], ["/web/duyurular", "Duyurular"], ["/web/sss", "SSS"], ["/web/galeri", "Galeri"], ["/web/paketler", "Fiyat ve menü"], ["/web", "Web sitesi"]];
+const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rota odası"], ["/masalar", "Masa rezervasyonu"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"], ["/web/duyurular", "Blog ve duyurular"], ["/web/sss", "SSS"], ["/web/galeri", "Galeri"], ["/web/paketler", "Fiyat ve menü"], ["/web", "Web sitesi"]];
 
 type Occ = { inside: number; total: number; pct: number; odak: number; meydan: number; capOdak: number; capMeydan: number };
 
