@@ -68,7 +68,7 @@ export function Header({ site }: { site?: Site }) {
           )}
         </AnimatePresence>
       </header>
-      {showBanner && !open && (
+      {showBanner && !open && path !== "/" && (
         <div className="bg-paper px-5 py-3 text-center text-[14px] text-ink">
           {b!.label && <span className="mr-1 font-semibold">{cap(b!.label)}.</span>}
           <span className="text-muted">{b!.text}</span>

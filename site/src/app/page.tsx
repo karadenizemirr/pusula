@@ -2,7 +2,7 @@ import Image from "next/image";
 import { BarChart3, BellRing, BookOpen, GraduationCap, Laptop, Library, CalendarClock, Clock, CreditCard, GlassWater, MapPin, MessageCircle, Phone, QrCode, ShieldCheck, Smartphone, Trophy, UtensilsCrossed, VolumeX } from "lucide-react";
 import { getSite } from "@/lib/data";
 import { hm, telLink, tl, waLink } from "@/lib/format";
-import { CountUp, Hero, MiniSeats, PriceSwitch, ScrollWords, SpaceCarousel } from "@/components/home";
+import { CountUp, Hero, type Fact, MiniSeats, PriceSwitch, ScrollWords, SpaceCarousel } from "@/components/home";
 import { Faq } from "@/components/faq";
 import { Gallery } from "@/components/gallery";
 import { LeadForm } from "@/components/lead-form";
@@ -30,14 +30,25 @@ export default async function Home() {
   const club = d.packages.filter((p) => ["club", "combo"].includes(p.kind));
   const interests = [...d.packages.filter((p) => ["single_entry", "membership"].includes(p.kind)).map((p) => p.name), ...(club.length ? ["Deneme kulübü"] : []), "Henüz karar vermedim"];
   const acilis = d.discounts?.find((x) => x.code === "acilis");
-  const maxInst = Math.max(1, ...d.packages.map((p) => p.max_installments || 1));
-  const perks = ["Fiyatlara KDV dahil", ...(maxInst > 1 ? [`Yıllıkta ${maxInst} taksit`] : []), ...(acilis ? [`Ön kayda ilk ay %${acilis.pct} indirim`] : []), "Ödeme kasada"];
   const blog = d.posts.filter((p) => p.kind === "blog").slice(0, 3);
+  const single = d.packages.filter((p) => p.kind === "single_entry").sort((x, y) => x.price - y.price)[0];
+  const monthly = d.packages.find((p) => p.kind === "membership" && p.duration_days === 30 && !/sabah/i.test(p.name));
+  const [o1, c1] = s.hours_weekday.split(/[–-]/).map((x) => { const [h, m] = x.trim().split(/[.:]/).map(Number); return h * 60 + (m || 0); });
+  const mins = Number.isFinite(o1) && Number.isFinite(c1) ? ((c1 <= o1 ? c1 + 1440 : c1) - o1) : 0;
+  const span = mins ? String(mins / 60).replace(".", ",") : "";
+  const facts: Fact[] = [
+    { v: span ? `${span} saat` : s.hours_weekday, l: `Her gün ${s.hours_weekday.replace(/\s/g, "")}` },
+    ...(single ? [{ v: tl(single.price), l: "Günlük giriş, ikram dahil" }] : []),
+    ...(monthly ? [{ v: tl(monthly.price), l: "Aylık sınırsız" }] : []),
+    ...(acilis ? [{ v: `%${acilis.pct}`, l: "Ön kayda ilk ay indirim" }] : [{ v: "Wi-Fi", l: "Priz ve lamba her masada" }]),
+  ].slice(0, 4);
+  const bn = s.banner;
+  const heroBanner = bn?.active && bn.text && (!bn.until || new Date(bn.until) > new Date()) ? { label: bn.label, text: bn.text, link: bn.link, link_text: bn.link_text } : null;
   const closing = s.hours_weekday.split(/[–-]/)[1]?.trim() || "00.00";
 
   return (
     <>
-      <Hero title={s.hero_title} sub={s.hero_sub} opening={s.opening_date} odak={cap.odak} perks={perks} />
+      <Hero title={s.hero_title} sub={s.hero_sub} opening={s.opening_date} facts={facts} banner={heroBanner} />
 
       {/* MANİFESTO */}
       <section className="py-28 sm:py-40">
