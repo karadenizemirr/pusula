@@ -43,9 +43,9 @@ export default async function GunSonu() {
                 <tbody>
                   {Object.entries(SOURCE).map(([k, l]) => {
                     const r = sum?.by_source?.[k];
-                    return <tr key={k}><td className="border-b border-soft py-2.5">{l}</td><td className="tnum border-b border-soft py-2.5 text-right text-muted">{r?.n ?? 0} işlem</td><td className={`tnum border-b border-soft py-2.5 text-right font-semibold ${k === "iade" && r ? "text-bad" : ""}`}>{tl(r?.sum ?? 0)}</td></tr>;
+                    return <tr className="group" key={k}><td className="border-b border-soft py-2.5">{l}</td><td className="tnum border-b border-soft py-2.5 text-right text-muted">{r?.n ?? 0} işlem</td><td className={`tnum border-b border-soft py-2.5 text-right font-semibold ${k === "iade" && r ? "text-bad" : ""}`}>{tl(r?.sum ?? 0)}</td></tr>;
                   })}
-                  <tr><td className="pt-3 font-semibold">Toplam tahsilat</td><td /><td className="tnum pt-3 text-right text-[18px] font-semibold">{tl(sum?.total ?? 0)}</td></tr>
+                  <tr className="group"><td className="pt-3 font-semibold">Toplam tahsilat</td><td /><td className="tnum pt-3 text-right text-[18px] font-semibold">{tl(sum?.total ?? 0)}</td></tr>
                 </tbody>
               </table>
               <p className="text-[12.5px] text-subtle">Bugün {sum?.visits ?? 0} giriş okutuldu · {sum?.voided ?? 0} adisyon iptal edildi. Havaleli taksitli satışlar tahsil edildikçe &quot;Taksit tahsilatı&quot; satırına girer.</p>
@@ -65,11 +65,11 @@ export default async function GunSonu() {
         <div className="p-5 pb-0"><CardTitle>Geçmiş gün sonları</CardTitle></div>
         {history?.length ? (
           <div className="overflow-x-auto"><table className="w-full">
-            <thead><tr>{["TARİH", "AÇILIŞ–KAPANIŞ", "TOPLAM", "NAKİT", "KART", "HAVALE", "BEKLENEN", "SAYILAN", "FARK", "KAPATAN"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{["TARİH", "AÇILIŞ–KAPANIŞ", "TOPLAM", "NAKİT", "KART", "HAVALE", "BEKLENEN", "SAYILAN", "FARK", "KAPATAN"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{history.map((h) => {
               const s = h.summary as Summary | null; const diff = Number(h.counted_cash ?? 0) - Number(h.expected_cash ?? 0);
               return (
-                <tr key={h.id}>
+                <tr className="group" key={h.id}>
                   <td className={td + " font-semibold"}>{date(h.closed_at, { day: "numeric", month: "short", weekday: "short" })}</td>
                   <td className={td + " tnum"}>{time(h.opened_at)}–{time(h.closed_at)}</td>
                   <td className={td + " tnum font-semibold"}>{tl(s?.total ?? 0)}</td>

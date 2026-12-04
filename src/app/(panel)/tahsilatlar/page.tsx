@@ -44,13 +44,13 @@ export default async function Tahsilatlar({ searchParams }: { searchParams: Prom
         {list.length ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead><tr>{["ÜYE", "PAKET", "TAKSİT", "VADE", "TUTAR", g === "odenen" ? "TAHSİLAT" : "", ""].map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead>
+              <thead><tr className="group">{["ÜYE", "PAKET", "TAKSİT", "VADE", "TUTAR", g === "odenen" ? "TAHSİLAT" : "", ""].map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead>
               <tbody>{list.map((r) => {
                 const m = r.memberships?.members; const late = !r.paid_at && r.due_on < today;
                 const days = Math.round((new Date(today).getTime() - new Date(r.due_on).getTime()) / 864e5);
                 const msg = `Merhaba ${m?.full_name.split(" ")[0] ?? ""}, Pusula ${r.memberships?.packages?.name ?? ""} paketinin ${r.seq}. taksiti (${tl(r.amount)}) ${date(r.due_on, { day: "numeric", month: "long" })} vadeliydi. Havaleyi yaptıysan dekontu bu numaraya gönderebilirsin. Teşekkürler!`;
                 return (
-                  <tr key={r.id}>
+                  <tr className="group" key={r.id}>
                     <td className={td}><MemberLink id={m?.id ?? ""} className="font-semibold hover:text-brand">{m?.full_name ?? "—"}</MemberLink></td>
                     <td className={td}>{r.memberships?.packages?.name}</td>
                     <td className={td + " tnum"}>{r.seq} / {r.memberships?.installments}</td>

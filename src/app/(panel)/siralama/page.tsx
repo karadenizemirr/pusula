@@ -16,9 +16,9 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card pad={false}>
           {list.length ? <table className="w-full">
-            <thead><tr>{["SIRA", "ÜYE", "SINAV", "GİRİŞ", "SÜRE"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{["SIRA", "ÜYE", "SINAV", "GİRİŞ", "SÜRE"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{list.map((l, i) => (
-              <tr key={l.member_id}>
+              <tr className="group" key={l.member_id}>
                 <td className={td}><span className={`tnum flex size-8 items-center justify-center rounded-full text-[13px] font-bold ${MEDAL[i] ?? "bg-soft text-muted"}`}>{l.rank}</span></td>
                 <td className={td + " font-semibold"}><MemberLink id={l.member_id} className="hover:text-brand">{l.display_name}</MemberLink></td>
                 <td className={td + " text-muted"}>{l.exam ?? "—"}</td>

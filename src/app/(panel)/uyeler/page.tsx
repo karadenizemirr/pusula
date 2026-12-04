@@ -47,7 +47,7 @@ export default async function Uyeler({ searchParams }: { searchParams: Promise<{
       <Card pad={false} className="gap-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
-            <thead><tr>{["Üye", "Telefon", "Sınav", "Paket", "Bitiş", "Son giriş", "Durum"].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{["Üye", "Telefon", "Sınav", "Paket", "Bitiş", "Son giriş", "Durum"].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
             <tbody>
               {rows?.map((m) => (
                 <tr key={m.id} className="group hover:bg-[#FAFAF8]">

@@ -55,9 +55,9 @@ export default async function Personel({ searchParams }: { searchParams: Promise
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] table-fixed">
-            <thead><tr><th className={th + " w-44"}>PERSONEL</th>{days.map((d) => <th key={d} className={th + (d === today ? " !text-brand" : "")}>{date(d, { weekday: "short", day: "numeric" })}</th>)}<th className={th + " w-24"}>TOPLAM</th></tr></thead>
+            <thead><tr className="group"><th className={th + " w-44"}>PERSONEL</th>{days.map((d) => <th key={d} className={th + (d === today ? " !text-brand" : "")}>{date(d, { weekday: "short", day: "numeric" })}</th>)}<th className={th + " w-24"}>TOPLAM</th></tr></thead>
             <tbody>{staff.map((s) => (
-              <tr key={s.id}>
+              <tr className="group" key={s.id}>
                 <td className={td}><span className="flex items-center gap-2"><Avatar text={initials(s.full_name)} size={28} />{s.full_name}</span></td>
                 {days.map((d) => (
                   <td key={d} className={td + " align-top" + (d === today ? " bg-brand-tint/30" : "")}>
@@ -80,8 +80,8 @@ export default async function Personel({ searchParams }: { searchParams: Promise
         <Card pad={false}>
           <div className="p-5 pb-0"><CardTitle icon={Timer} sub={`${mr.label} · mesai giriş-çıkışları`}>Puantaj</CardTitle></div>
           {att?.length ? <div className="max-h-[420px] overflow-auto"><table className="w-full">
-            <thead><tr>{["PERSONEL", "TARİH", "GİRİŞ", "ÇIKIŞ", "SÜRE"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
-            <tbody>{att.map((a) => <tr key={a.id}><td className={td}>{name(a.staff_id)}</td><td className={td + " tnum"}>{date(a.clock_in, { day: "numeric", month: "short", weekday: "short" })}</td><td className={td + " tnum"}>{time(a.clock_in)}</td><td className={td + " tnum"}>{a.clock_out ? time(a.clock_out) : <span className="font-semibold text-ok">mesaide</span>}</td><td className={td + " tnum font-semibold"}>{hm(mins(a))}</td></tr>)}</tbody>
+            <thead><tr className="group">{["PERSONEL", "TARİH", "GİRİŞ", "ÇIKIŞ", "SÜRE"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <tbody>{att.map((a) => <tr className="group" key={a.id}><td className={td}>{name(a.staff_id)}</td><td className={td + " tnum"}>{date(a.clock_in, { day: "numeric", month: "short", weekday: "short" })}</td><td className={td + " tnum"}>{time(a.clock_in)}</td><td className={td + " tnum"}>{a.clock_out ? time(a.clock_out) : <span className="font-semibold text-ok">mesaide</span>}</td><td className={td + " tnum font-semibold"}>{hm(mins(a))}</td></tr>)}</tbody>
           </table></div> : <Empty icon={Timer} title="Bu ay mesai kaydı yok">Personel panele girince sağ üstteki &quot;Mesaiye başla&quot; ile giriş yapar.</Empty>}
           {admin && workedBy.size > 0 && <div className="flex flex-wrap gap-3 border-t border-line p-5 text-[13.5px]">{[...workedBy].map(([id, m]) => <span key={id} className="rounded-lg bg-soft px-2.5 py-1"><b>{name(id)}</b> · {hm(m)}</span>)}</div>}
         </Card>

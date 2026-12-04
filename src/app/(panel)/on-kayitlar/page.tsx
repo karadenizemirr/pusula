@@ -49,9 +49,9 @@ export default async function OnKayitlar({ searchParams }: { searchParams: Promi
       ]} />
       <Card pad={false}>
         {list.length ? <div className="overflow-x-auto"><table className="w-full">
-          <thead><tr>{[d === "waitlist" ? "SIRA" : "", "ADAY", "SINAV", "İLGİ", "KAYNAK", "TARİH", "DURUM", ""].map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead>
+          <thead><tr className="group">{[d === "waitlist" ? "SIRA" : "", "ADAY", "SINAV", "İLGİ", "KAYNAK", "TARİH", "DURUM", ""].map((h, i) => <th key={i} className={th}>{h}</th>)}</tr></thead>
           <tbody>{(d === "waitlist" ? waitlist : list).map((l, i) => (
-            <tr key={l.id}>
+            <tr className="group" key={l.id}>
               <td className={td + " tnum w-10 font-semibold text-muted"}>{d === "waitlist" ? i + 1 : <Avatar text={initials(l.full_name)} size={32} tone="violet" />}</td>
               <td className={td}><div className="flex flex-col"><span className="font-semibold">{l.member_id ? <MemberLink id={l.member_id} className="hover:text-brand">{l.full_name}</MemberLink> : l.full_name}</span><span className="tnum text-[12px] text-subtle">{maskPhone(l.phone)}{l.guardian_phone ? " · veli var" : ""}</span></div></td>
               <td className={td}>{l.exam ?? "—"}</td>

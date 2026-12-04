@@ -35,9 +35,9 @@ export default async function Satislar({ searchParams }: { searchParams: Promise
       <Card pad={false}>
         {tur === "adisyon" ? (
           j.ad.length ? <div className="overflow-x-auto"><table className="w-full">
-            <thead><tr>{["NO", "TARİH", "İÇERİK", "ÜYE", "ÖDEME", "KESEN", "TUTAR", ""].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{["NO", "TARİH", "İÇERİK", "ÜYE", "ÖDEME", "KESEN", "TUTAR", ""].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{j.ad.map((s) => (
-              <tr key={s.id} className={s.status === "voided" ? "text-subtle" : ""}>
+              <tr key={s.id} className={`group ${s.status === "voided" ? "text-subtle" : ""}`}>
                 <td className={td + " tnum font-semibold"}>#{s.receipt_no}</td>
                 <td className={td + " tnum whitespace-nowrap"}>{date(s.created_at, { day: "numeric", month: "short" })} {time(s.created_at)}</td>
                 <td className={td + " max-w-[300px] truncate"}>{s.sale_items.map((i) => `${i.name}${Number(i.qty) > 1 ? ` ×${Number(i.qty)}` : ""}`).join(", ")}</td>
@@ -50,9 +50,9 @@ export default async function Satislar({ searchParams }: { searchParams: Promise
           </table></div> : <Empty icon={Receipt} title="Bu aralıkta adisyon yok" />
         ) : (
           (tur === "iade" ? j.refunds : j.pkg).length ? <div className="overflow-x-auto"><table className="w-full">
-            <thead><tr>{(tur === "iade" ? ["İADE TARİHİ", "ÜYE", "PAKET", "SATIŞ", "İADE", "YÖNTEM", "NEDEN", "YAPAN"] : ["TARİH", "ÜYE", "PAKET", "DÖNEM", "İNDİRİM", "ÖDEME", "SATAN", "TUTAR", "DURUM"]).map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{(tur === "iade" ? ["İADE TARİHİ", "ÜYE", "PAKET", "SATIŞ", "İADE", "YÖNTEM", "NEDEN", "YAPAN"] : ["TARİH", "ÜYE", "PAKET", "DÖNEM", "İNDİRİM", "ÖDEME", "SATAN", "TUTAR", "DURUM"]).map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{(tur === "iade" ? j.refunds : j.pkg).map((s) => tur === "iade" ? (
-              <tr key={s.id}>
+              <tr className="group" key={s.id}>
                 <td className={td + " tnum"}>{date(s.refunded_at)}</td>
                 <td className={td}><MemberLink id={s.members?.id ?? ""} className="font-semibold hover:text-brand">{s.members?.full_name}</MemberLink></td>
                 <td className={td}>{s.packages?.name}</td>
@@ -63,7 +63,7 @@ export default async function Satislar({ searchParams }: { searchParams: Promise
                 <td className={td + " text-muted"}>{s.seller?.full_name}</td>
               </tr>
             ) : (
-              <tr key={s.id}>
+              <tr className="group" key={s.id}>
                 <td className={td + " tnum whitespace-nowrap"}>{date(s.created_at, { day: "numeric", month: "short" })} {time(s.created_at)}</td>
                 <td className={td}>{s.members ? <MemberLink id={s.members.id} className="font-semibold hover:text-brand">{s.members.full_name}</MemberLink> : <span className="text-muted">Tek giriş</span>}</td>
                 <td className={td}>{s.packages?.name}</td>

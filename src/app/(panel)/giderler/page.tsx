@@ -50,9 +50,9 @@ export default async function Giderler({ searchParams }: { searchParams: Promise
             <form action={copyRecurring}><input type="hidden" name="month" value={ay} /><Button icon={Copy} className="min-h-9">Geçen ayın sabit giderlerini kopyala</Button></form>
           </div>
           {rows?.length ? <div className="overflow-x-auto"><table className="w-full">
-            <thead><tr>{["TARİH", "KATEGORİ", "AÇIKLAMA", "TEDARİKÇİ", "YÖNTEM", "TUTAR", ""].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{["TARİH", "KATEGORİ", "AÇIKLAMA", "TEDARİKÇİ", "YÖNTEM", "TUTAR", ""].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{rows.map((e) => (
-              <tr key={e.id}>
+              <tr className="group" key={e.id}>
                 <td className={td + " tnum whitespace-nowrap"}>{date(e.paid_on, { day: "numeric", month: "short" })}</td>
                 <td className={td}><span className="rounded-md bg-soft px-2 py-0.5 text-[12.5px] font-semibold">{EXPENSE[e.category]}</span>{e.recurring && <Repeat size={13} className="ml-1.5 inline text-subtle" aria-label="Tekrarlayan" />}</td>
                 <td className={td}>{e.description}{e.document_no && <span className="block text-[12px] text-subtle">Belge {e.document_no}</span>}</td>

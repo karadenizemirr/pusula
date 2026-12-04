@@ -26,12 +26,12 @@ export default async function Adisyon() {
         {sales?.length ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead><tr>{["NO", "SAAT", "İÇERİK", "ÜYE", "ÖDEME", "TUTAR", ""].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+              <thead><tr className="group">{["NO", "SAAT", "İÇERİK", "ÜYE", "ÖDEME", "TUTAR", ""].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
               <tbody>{sales.map((s) => {
                 const items = (s.sale_items as unknown as { name: string; qty: number }[]) ?? [];
                 const v = s.status === "voided";
                 return (
-                  <tr key={s.id} className={v ? "text-subtle line-through decoration-1" : ""}>
+                  <tr key={s.id} className={`group ${v ? "text-subtle line-through decoration-1" : ""}`}>
                     <td className={td + " tnum font-semibold"}>#{s.receipt_no}</td>
                     <td className={td + " tnum"}>{time(s.created_at)}</td>
                     <td className={td + " max-w-[320px] truncate"}>{items.map((i) => `${i.name}${Number(i.qty) > 1 ? ` ×${Number(i.qty)}` : ""}`).join(", ")}</td>

@@ -38,9 +38,9 @@ export default async function IslemGecmisi({ searchParams }: { searchParams: Pro
       </form>
       <Card pad={false}>
         {rows?.length ? <div className="overflow-x-auto"><table className="w-full">
-          <thead><tr>{["ZAMAN", "PERSONEL", "İŞLEM", "KAYIT", "AYRINTI"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+          <thead><tr className="group">{["ZAMAN", "PERSONEL", "İŞLEM", "KAYIT", "AYRINTI"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
           <tbody>{rows.map((r) => { const [l, c] = ACT[r.action] ?? [r.action, ""]; return (
-            <tr key={r.id}>
+            <tr className="group" key={r.id}>
               <td className={td + " tnum whitespace-nowrap"}>{date(r.at, { day: "numeric", month: "short" })} {time(r.at)}</td>
               <td className={td + " whitespace-nowrap"}>{r.actor_name ?? <span className="text-subtle">Sistem</span>}</td>
               <td className={td}><span className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${c}`}>{l}</span></td>

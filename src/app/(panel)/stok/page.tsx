@@ -35,11 +35,11 @@ export default async function Stok() {
         <Card pad={false}>
           <div className="p-5 pb-0"><CardTitle sub="Son 30 gün satışına göre kaç gün yeteceği">Stok durumu</CardTitle></div>
           {list.length ? <div className="overflow-x-auto"><table className="w-full">
-            <thead><tr>{["ÜRÜN", "STOK", "30 GÜN SATIŞ", "YETER", "MALİYET / FİYAT", "KRİTİK SEVİYE"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+            <thead><tr className="group">{["ÜRÜN", "STOK", "30 GÜN SATIŞ", "YETER", "MALİYET / FİYAT", "KRİTİK SEVİYE"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
             <tbody>{list.map((p) => {
               const s30 = sold30.get(p.id) ?? 0; const daysLeft = s30 ? Math.floor(((p.stock ?? 0) / s30) * 30) : null; const crit = (p.stock ?? 0) <= p.min_stock;
               return (
-                <tr key={p.id}>
+                <tr className="group" key={p.id}>
                   <td className={td}><span className="font-semibold">{p.name}</span><span className="block text-[12px] text-subtle">{CATEGORY[p.category]}</span></td>
                   <td className={td + ` tnum font-semibold ${crit ? "text-bad" : ""}`}>{p.stock ?? 0} {p.unit}</td>
                   <td className={td + " tnum"}>{s30}</td>
@@ -56,9 +56,9 @@ export default async function Stok() {
       <Card pad={false}>
         <div className="p-5 pb-0"><CardTitle sub="Giriş, sayım ve fire kayıtları (satışlar adisyonda)">Stok hareketleri</CardTitle></div>
         {moves?.length ? <div className="overflow-x-auto"><table className="w-full">
-          <thead><tr>{["TARİH", "ÜRÜN", "İŞLEM", "ADET", "BİRİM MALİYET", "TEDARİKÇİ", "AÇIKLAMA", "YAPAN"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
+          <thead><tr className="group">{["TARİH", "ÜRÜN", "İŞLEM", "ADET", "BİRİM MALİYET", "TEDARİKÇİ", "AÇIKLAMA", "YAPAN"].map((h) => <th key={h} className={th}>{h}</th>)}</tr></thead>
           <tbody>{moves.map((m) => (
-            <tr key={m.id}>
+            <tr className="group" key={m.id}>
               <td className={td + " tnum whitespace-nowrap"}>{date(m.created_at, { day: "numeric", month: "short" })} {time(m.created_at)}</td>
               <td className={td}>{(m.products as unknown as { name: string } | null)?.name}</td>
               <td className={td}>{KIND[m.kind]}</td>

@@ -52,6 +52,7 @@ function Frame({ name, role, occ, onShift, clockAction, children }: { name: stri
   useEffect(() => { try { setShut(JSON.parse(localStorage.getItem("pusula:menu") || "{}")); } catch {} }, []);
   const flip = (t: string) => setShut((s) => { const n = { ...s, [t]: !s[t] }; try { localStorage.setItem("pusula:menu", JSON.stringify(n)); } catch {} return n; });
   const title = titleOf(path);
+  const group = path === "/" ? null : GROUPS.find((g) => g.items.some((n) => isActive(path, n.href)))?.title ?? (DAILY.some((n) => n.href !== "/" && isActive(path, n.href)) ? "Günlük" : null);
   const initials = name.split(" ").map((s) => s[0]).slice(0, 2).join("");
   const occTone = occ.pct >= 90 ? "bg-bad" : occ.pct >= 70 ? "bg-[#E0A100]" : "bg-ok";
 
@@ -112,7 +113,10 @@ function Frame({ name, role, occ, onShift, clockAction, children }: { name: stri
       )}
       <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <span className="min-w-0 shrink truncate text-[16px] font-semibold lg:w-48 lg:flex-none">{title}</span>
+          <span className="flex min-w-0 shrink items-center gap-2 truncate text-[14px] lg:w-56 lg:flex-none">
+            {group && <span className="hidden text-subtle sm:inline">{group}</span>}{group && <span className="hidden text-line sm:inline" aria-hidden="true">/</span>}
+            <span className="truncate font-semibold">{title}</span>
+          </span>
           <div className="hidden flex-1 justify-center md:flex"><SearchButton /></div>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             <MobileSearch />

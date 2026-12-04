@@ -1,19 +1,21 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
+import { CountUp } from "./dash";
+import { GROUPS, DAILY } from "./nav";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function Card({ children, className = "", pad = true }: { children: React.ReactNode; className?: string; pad?: boolean }) {
-  return <section className={cx("flex flex-col gap-4 rounded-2xl border border-line bg-white shadow-card", pad && "p-5", className)}>{children}</section>;
+  return <section className={cx("rise flex flex-col gap-4 rounded-2xl border border-line bg-white shadow-card", pad && "p-5", className)}>{children}</section>;
 }
 
 export function CardTitle({ children, right, sub, icon: Icon }: { children: React.ReactNode; right?: React.ReactNode; sub?: React.ReactNode; icon?: LucideIcon }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="flex items-center gap-2.5">
-        {Icon && <span className="flex size-8 items-center justify-center rounded-lg bg-soft text-muted"><Icon size={16} aria-hidden="true" /></span>}
+        {Icon && <span className="flex size-9 items-center justify-center rounded-xl bg-brand-tint text-brand"><Icon size={17} aria-hidden="true" /></span>}
         <div className="flex flex-col">
-          <h2 className="text-[15px] font-semibold tracking-tight">{children}</h2>
+          <h2 className="text-[15.5px] font-semibold tracking-tight">{children}</h2>
           {sub && <p className="text-[13px] text-subtle">{sub}</p>}
         </div>
       </div>
@@ -22,15 +24,36 @@ export function CardTitle({ children, right, sub, icon: Icon }: { children: Reac
   );
 }
 
-export function PageHeader({ title, sub, actions, crumb }: { title: string; sub?: React.ReactNode; actions?: React.ReactNode; crumb?: { href: string; label: string } }) {
+/* Başlığa göre menüdeki simgeyi ve grubu bulur: her sayfa kendiliğinden aynı görünür */
+const ALIAS: Record<string, string> = { "Paketler ve fiyatlar": "/paketler", "Bugün kaç saat?": "/siralama", "Fiyat kartları ve menü": "/web/paketler", "Sıkça sorulan sorular": "/web/sss", "Web sitesi": "/web", "Rezervasyonlar": "/rezervasyonlar", "Paket sat": "/uyeler", "Yeni üye": "/uyeler", "Yeni duyuru": "/web/duyurular", "Yeni blog yazısı": "/web/duyurular" };
+function metaOf(title: string) {
+  const all = [...DAILY.map((i) => ({ i, g: "Günlük" })), ...GROUPS.flatMap((g) => g.items.map((i) => ({ i, g: g.title })))];
+  const hit = all.find((x) => x.i.href === ALIAS[title]) ?? all.find((x) => x.i.label === title) ?? all.find((x) => title.startsWith(x.i.label) || x.i.label.startsWith(title));
+  return hit ? { icon: hit.i.icon, group: hit.g } : null;
+}
+
+export function PageHeader({ title, sub, actions, crumb, icon }: { title: string; sub?: React.ReactNode; actions?: React.ReactNode; crumb?: { href: string; label: string }; icon?: LucideIcon }) {
+  const meta = metaOf(title);
+  const Icon = icon ?? meta?.icon;
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        {crumb && <Link href={crumb.href} className="text-[13px] font-medium text-subtle hover:text-ink">← {crumb.label}</Link>}
-        <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
-        {sub && <div className="text-[14px] text-muted">{sub}</div>}
+    <header className="rise relative overflow-hidden rounded-3xl border border-line bg-white px-5 py-5 shadow-card sm:px-7 sm:py-6">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -right-20 -top-28 size-72 rounded-full bg-brand/[0.08] blur-3xl" />
+        <div className="absolute -bottom-32 right-1/3 size-64 rounded-full bg-accent/[0.12] blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(#0D0F1A0D_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(90deg,transparent_40%,#000)]" />
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      <div className="relative flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          {Icon && <span className="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-night text-accent shadow-[0_8px_20px_-8px_rgba(13,15,26,.5)] sm:flex"><Icon size={22} aria-hidden="true" /></span>}
+          <div className="flex min-w-0 flex-col gap-1">
+            {crumb ? <Link href={crumb.href} className="text-[12.5px] font-semibold text-subtle hover:text-ink">← {crumb.label}</Link>
+              : meta && <span className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-subtle">{meta.group}</span>}
+            <h1 className="text-[24px] font-semibold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
+            {sub && <div className="text-[14px] text-muted">{sub}</div>}
+          </div>
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      </div>
     </header>
   );
 }
@@ -77,18 +100,28 @@ export function Bar({ pct, light = false, tone }: { pct: number; light?: boolean
   return <div className="h-1.5 overflow-hidden rounded-full bg-soft" role="presentation"><div className={cx("h-full rounded-full transition-[width]", color)} style={{ width: `${p}%` }} /></div>;
 }
 
+/* "12.400 ₺" gibi metinleri sayıya çevirir: göstergeler sayarak artsın */
+function asCount(v: React.ReactNode): { n: number; kind: "num" | "tl" } | null {
+  if (typeof v === "number" && isFinite(v)) return { n: v, kind: "num" };
+  if (typeof v === "string") { const m = v.match(/^(-?[\d.]+)(,\d+)? ₺$/); if (m) return { n: Number(m[1].replace(/\./g, "")), kind: "tl" }; }
+  return null;
+}
+
 export function Stat({ label, value, sub, icon: Icon, tone = "brand", children }: { label: string; value: React.ReactNode; sub?: React.ReactNode; icon?: LucideIcon; tone?: "brand" | "ok" | "warn" | "violet" | "accent"; children?: React.ReactNode }) {
   const tones = { brand: "bg-brand-tint text-brand", ok: "bg-ok-tint text-ok", warn: "bg-warn-tint text-warn", violet: "bg-violet-tint text-violet", accent: "bg-[#FFF6CC] text-[#7A5D00]" };
+  const bars = { brand: "bg-brand", ok: "bg-ok", warn: "bg-[#E0A100]", violet: "bg-violet", accent: "bg-accent" };
+  const c = asCount(value);
   return (
-    <Card className="gap-3">
-      <div className="flex items-center justify-between">
+    <section className="rise lift relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card">
+      <span className={cx("absolute inset-x-0 top-0 h-1 opacity-80", bars[tone])} aria-hidden="true" />
+      <div className="flex items-center justify-between gap-3">
         <span className="text-[13px] font-medium text-muted">{label}</span>
-        {Icon && <span className={cx("flex size-8 items-center justify-center rounded-lg", tones[tone])}><Icon size={16} aria-hidden="true" /></span>}
+        {Icon && <span className={cx("flex size-9 items-center justify-center rounded-xl", tones[tone])}><Icon size={17} aria-hidden="true" /></span>}
       </div>
-      <div className="tnum text-[28px] font-semibold leading-none tracking-tight">{value}</div>
-      {sub && <div className="text-[13px] text-subtle">{sub}</div>}
+      <div className="text-[30px] font-semibold leading-none tracking-tight">{c ? <CountUp value={c.n} kind={c.kind} /> : <span className="tnum">{value}</span>}</div>
+      {sub && <div className="text-[12.5px] text-subtle">{sub}</div>}
       {children}
-    </Card>
+    </section>
   );
 }
 
@@ -108,7 +141,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export const inputCls = "min-h-10 w-full rounded-xl border border-line bg-white px-3 text-[14px] font-normal text-ink shadow-[0_1px_2px_rgba(13,15,26,.04)] outline-none transition placeholder:text-subtle focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:bg-soft";
+export const inputCls = "min-h-11 w-full rounded-xl border border-line bg-white px-3 text-[14px] font-normal text-ink shadow-[0_1px_2px_rgba(13,15,26,.04)] outline-none transition placeholder:text-subtle focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:bg-soft";
 
 export function Avatar({ text, tone = "blue", size = 40 }: { text: string; tone?: "blue" | "red" | "violet" | "gray"; size?: number }) {
   const t = { blue: "bg-brand-tint text-brand-dark", red: "bg-bad-tint text-bad", violet: "bg-violet-tint text-violet", gray: "bg-soft text-muted" }[tone];
@@ -117,10 +150,13 @@ export function Avatar({ text, tone = "blue", size = 40 }: { text: string; tone?
 
 export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-      <span className="flex size-11 items-center justify-center rounded-full bg-soft text-subtle"><Icon size={20} aria-hidden="true" /></span>
-      <p className="text-[14px] font-semibold">{title}</p>
-      {children && <div className="max-w-sm text-[13px] text-subtle">{children}</div>}
+    <div className="flex flex-col items-center gap-2.5 px-4 py-12 text-center">
+      <span className="relative flex size-16 items-center justify-center">
+        <span className="absolute inset-0 rounded-full border-2 border-dashed border-line" aria-hidden="true" />
+        <span className="flex size-11 items-center justify-center rounded-full bg-gradient-to-b from-brand-tint to-white text-brand shadow-card"><Icon size={20} aria-hidden="true" /></span>
+      </span>
+      <p className="text-[15px] font-semibold">{title}</p>
+      {children && <div className="max-w-sm text-[13px] leading-relaxed text-subtle">{children}</div>}
     </div>
   );
 }
@@ -130,7 +166,7 @@ export function Segmented({ items, active }: { items: { href: string; label: str
     <nav className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-white p-1 shadow-card" aria-label="Filtre">
       {items.map((i) => (
         <Link key={i.key} href={i.href} aria-current={active === i.key ? "page" : undefined}
-          className={cx("flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors", active === i.key ? "bg-night text-white" : "text-muted hover:bg-soft hover:text-ink")}>
+          className={cx("flex min-h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-semibold transition-colors", active === i.key ? "bg-night text-white shadow-[0_4px_12px_-4px_rgba(13,15,26,.45)]" : "text-muted hover:bg-soft hover:text-ink")}>
           {i.label}{i.count != null && <span className={cx("tnum rounded-md px-1.5 text-[11px]", active === i.key ? "bg-white/15" : "bg-soft")}>{i.count}</span>}
         </Link>
       ))}
@@ -138,8 +174,8 @@ export function Segmented({ items, active }: { items: { href: string; label: str
   );
 }
 
-export const th = "whitespace-nowrap border-b border-line bg-[#FAFAF8] px-4 py-2.5 text-left text-[12px] font-semibold text-subtle first:rounded-tl-2xl last:rounded-tr-2xl";
-export const td = "border-b border-soft px-4 py-3 text-[14px]";
+export const th = "whitespace-nowrap border-b border-line bg-[#FAFAF8] px-4 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-subtle first:rounded-tl-2xl last:rounded-tr-2xl";
+export const td = "border-b border-soft px-4 py-3.5 text-[14px] transition-colors group-hover:bg-[#FAFAF8]";
 
 export function Alert({ tone, children }: { tone: "error" | "ok"; children: React.ReactNode }) {
   return <p role={tone === "error" ? "alert" : "status"} className={cx("rounded-xl px-3.5 py-2.5 text-[13px] font-medium", tone === "error" ? "bg-bad-tint text-bad" : "bg-ok-tint text-ok")}>{children}</p>;
