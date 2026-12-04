@@ -12,6 +12,7 @@ import { Btn } from "./ui";
 const NAV = [
   { href: "/#alanlar", label: "Alanlar" },
   { href: "/#fiyatlar", label: "Fiyatlar" },
+  { href: "/rezervasyon", label: "Rezervasyon" },
   { href: "/deneme-kulubu", label: "Deneme Kulübü" },
   { href: "/etkinlikler", label: "Etkinlikler" },
   { href: "/menu", label: "Menü" },

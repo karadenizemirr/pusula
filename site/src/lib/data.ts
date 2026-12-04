@@ -29,6 +29,7 @@ export async function rpc<T>(fn: string, body: object = {}, cache = true): Promi
     if (fn === "site_data") return all as T;
     if (fn === "site_posts") return all.posts as T;
     if (fn === "site_post") return (all.posts.find((p: Post) => p.slug === (body as { p_slug: string }).p_slug) ?? null) as T;
+    if (fn === "site_seat_map" && all.seat_map) return all.seat_map as T;
     return { ok: true } as T;
   }
   const res = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {

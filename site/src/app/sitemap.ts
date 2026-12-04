@@ -5,7 +5,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPosts().catch(() => []);
   return [
-    ...["", "/deneme-kulubu", "/etkinlikler", "/menu", "/duyurular", "/kvkk", "/cerez"].map((p) => ({ url: `${BASE}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
+    ...["", "/rezervasyon", "/deneme-kulubu", "/etkinlikler", "/menu", "/duyurular", "/kvkk", "/cerez"].map((p) => ({ url: `${BASE}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     ...posts.map((p) => ({ url: `${BASE}/duyurular/${p.slug}`, lastModified: p.published_at ?? undefined, priority: 0.5 })),
   ];
 }

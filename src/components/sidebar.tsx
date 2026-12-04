@@ -5,13 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, ScanLine, Users, CalendarClock, Lock, ListChecks, Package, BarChart3, Settings,
-  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee, Calculator, TrendingUp, Boxes, UserCog, ScrollText, Megaphone, CalendarHeart, Trophy, Globe, Newspaper, HelpCircle, Images, Tags,
+  LogOut, Menu, X, Search, QrCode, ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee, Calculator, TrendingUp, Boxes, UserCog, ScrollText, Megaphone, CalendarHeart, Trophy, Globe, Newspaper, HelpCircle, Images, Tags, Armchair,
 } from "lucide-react";
 
 const GROUPS = [
   { title: "Operasyon", items: [
     { href: "/", label: "Bugün", icon: LayoutDashboard },
     { href: "/kasa", label: "Giriş-çıkış", icon: ScanLine },
+    { href: "/masalar", label: "Masa rezervasyonu", icon: Armchair },
     { href: "/adisyon", label: "Adisyon", icon: ShoppingBasket },
     { href: "/uyeler", label: "Üyeler", icon: Users },
     { href: "/on-kayitlar", label: "Ön kayıtlar", icon: Inbox },
@@ -26,7 +27,7 @@ const GROUPS = [
   { title: "Mekân", items: [
     { href: "/stok", label: "Stok", icon: Boxes },
     { href: "/dolaplar", label: "Dolaplar", icon: Lock },
-    { href: "/rezervasyonlar", label: "Rezervasyonlar", icon: CalendarClock },
+    { href: "/rezervasyonlar", label: "Rota odası", icon: CalendarClock },
     { href: "/kontrol", label: "Kontrol listesi", icon: ListChecks },
   ] },
   { title: "Topluluk", items: [
@@ -50,7 +51,7 @@ const GROUPS = [
     { href: "/ayarlar", label: "Ayarlar", icon: Settings },
   ] },
 ];
-const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rezervasyonlar"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"], ["/web/duyurular", "Duyurular"], ["/web/sss", "SSS"], ["/web/galeri", "Galeri"], ["/web/paketler", "Fiyat ve menü"], ["/web", "Web sitesi"]];
+const TITLES: [string, string][] = [["/kasa", "Giriş-çıkış"], ["/adisyon", "Adisyon"], ["/paket-sat", "Paket satışı"], ["/uyeler", "Üyeler"], ["/on-kayitlar", "Ön kayıtlar"], ["/satislar", "Satışlar"], ["/tahsilatlar", "Tahsilatlar"], ["/gun-sonu", "Gün sonu"], ["/rezervasyonlar", "Rota odası"], ["/masalar", "Masa rezervasyonu"], ["/dolaplar", "Dolaplar"], ["/kontrol", "Kontrol listesi"], ["/paketler", "Paketler"], ["/urunler", "Ürünler"], ["/raporlar", "Raporlar"], ["/ayarlar", "Ayarlar"], ["/giderler", "Giderler"], ["/kar-zarar", "Kâr-zarar"], ["/stok", "Stok"], ["/mesajlar", "Mesajlar"], ["/etkinlikler", "Etkinlikler"], ["/siralama", "Sıralama"], ["/personel", "Personel"], ["/islem-gecmisi", "İşlem geçmişi"], ["/web/duyurular", "Duyurular"], ["/web/sss", "SSS"], ["/web/galeri", "Galeri"], ["/web/paketler", "Fiyat ve menü"], ["/web", "Web sitesi"]];
 
 type Occ = { inside: number; total: number; pct: number; odak: number; meydan: number; capOdak: number; capMeydan: number };
 

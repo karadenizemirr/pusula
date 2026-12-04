@@ -28,3 +28,30 @@ export async function registerEvent(_: FormState, f: FormData): Promise<FormStat
     return { ok: true, duplicate: r.duplicate };
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+export type SeatMap = {
+  open: boolean; opens_on: string | null; dates: string[]; date: string; first: string; last: string; step: number; grace: number; note: string; now: string;
+  seats: { code: string; zone: "odak" | "meydan"; x: number; y: number; w: number; h: number; face: string; tags: string[]; free: boolean; active: boolean }[];
+};
+export async function loadSeatMap(date: string | null): Promise<SeatMap | { error: string }> {
+  try { return await rpc<SeatMap>("site_seat_map", { p_date: date }, false); } catch (e) { return { error: (e as Error).message }; }
+}
+export type ReserveState = { ok?: boolean; error?: string; code?: string; seat?: string; date?: string; time?: string; until?: string } | null;
+export async function reserveSeat(_: ReserveState, f: FormData): Promise<ReserveState> {
+  if (f.get("website")) return { error: "Gönderilemedi" };
+  try {
+    const r = await rpc<ReserveState>("web_reserve", {
+      p_seat: String(f.get("seat") ?? ""), p_date: String(f.get("date") ?? ""), p_time: String(f.get("time") ?? ""),
+      p_name: String(f.get("name") ?? ""), p_phone: String(f.get("phone") ?? ""), p_kvkk: f.get("kvkk") === "on",
+    }, false);
+    return { ...r, ok: true };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+export type LookupState = { error?: string; code?: string; seat?: string; date?: string; time?: string; status?: string; name?: string; cancelled?: boolean } | null;
+export async function lookupReservation(_: LookupState, f: FormData): Promise<LookupState> {
+  const cancel = f.get("intent") === "cancel";
+  try {
+    const r = await rpc<LookupState>("web_reservation", { p_code: String(f.get("code") ?? ""), p_phone: String(f.get("phone") ?? ""), p_cancel: cancel }, false);
+    return { ...r, cancelled: cancel };
+  } catch (e) { return { error: (e as Error).message }; }
+}

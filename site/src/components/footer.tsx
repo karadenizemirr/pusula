@@ -25,7 +25,7 @@ export function Footer({ site }: { site?: Site }) {
             <p className="text-[15px] leading-relaxed text-white/70">Odaklanmak için bir yer, ilerlemek için bir düzen. Ardahan&apos;da sessiz salon, kahve barı ve deneme kulübü.</p>
           </div>
           <div className="flex flex-wrap gap-10">
-            {col("SAYFALAR", [["Alanlar", "/#alanlar"], ["Fiyatlar", "/#fiyatlar"], ["Deneme Kulübü", "/deneme-kulubu"], ["Etkinlikler", "/etkinlikler"], ["Menü", "/menu"], ["Duyurular", "/duyurular"]])}
+            {col("SAYFALAR", [["Alanlar", "/#alanlar"], ["Fiyatlar", "/#fiyatlar"], ["Rezervasyon", "/rezervasyon"], ["Deneme Kulübü", "/deneme-kulubu"], ["Etkinlikler", "/etkinlikler"], ["Menü", "/menu"], ["Duyurular", "/duyurular"]])}
             {iletisim.length > 0 && col("İLETİŞİM", iletisim)}
             {col("YASAL", [["KVKK aydınlatma metni", "/kvkk"], ["Çerez politikası", "/cerez"]])}
           </div>
