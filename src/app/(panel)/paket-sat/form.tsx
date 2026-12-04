@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { BadgePercent, CalendarDays, CircleExclamationPoint, Gift, Wallet } from "lucide-react";
 import { sellPackage } from "./actions";
 import { Alert, Button, Card, CardTitle, Field, inputCls } from "@/components/ui";
@@ -10,11 +10,14 @@ import { addDays, date, tl } from "@/lib/format";
 
 type Pkg = { id: string; code: string; name: string; kind: string; price: number; duration_days: number | null; freeze_days: number; discountable: boolean; max_installments: number };
 
-export function SellForm({ pkgs, member, today, suggestedStart, initialPkg, discounts, referralDays, cap, active, hasCurrent, admin }: {
+export function SellForm({ pkgs, member, today, suggestedStart, initialPkg, discounts, referralDays, cap, active, hasCurrent, admin, onDone }: {
   pkgs: Pkg[]; member: MemberHit & { ends_on?: string | null } | null; today: string; suggestedStart: string; initialPkg?: string;
   discounts: Discount[]; referralDays: number; cap: number | null; active: number; hasCurrent: boolean; admin: boolean;
+  /** Pencere içinde kullanılırken: kayıt bitince yönlendirme yerine çağrılır */
+  onDone?: (r: { id: string; member_id: string }) => void;
 }) {
   const [state, action, pending] = useActionState(sellPackage, null);
+  useEffect(() => { if (state && "ok" in state && state.ok) onDone?.(state); }, [state, onDone]);
   const [pkgId, setPkgId] = useState(pkgs.find((p) => p.code === initialPkg)?.id ?? pkgs.find((p) => p.code === "aylik")?.id ?? pkgs[0]?.id);
   const [code, setCode] = useState("");
   const [custom, setCustom] = useState(10);
@@ -33,7 +36,8 @@ export function SellForm({ pkgs, member, today, suggestedStart, initialPkg, disc
   const plan = pay === "transfer" && inst > 1 ? Array.from({ length: inst }, (_, i) => ({ i: i + 1, due: addMonths(start, i), amt: i < inst - 1 ? Math.floor(total / inst) : total - Math.floor(total / inst) * (inst - 1) })) : [];
 
   return (
-    <form action={action} className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <form action={action} className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      {onDone && <input type="hidden" name="stay" value="1" />}
       <div className="flex flex-col gap-4">
         <Card>
           <CardTitle icon={Wallet} sub="Satış bu üyenin kartına işlenir">1. Üye</CardTitle>
@@ -114,13 +118,13 @@ export function SellForm({ pkgs, member, today, suggestedStart, initialPkg, disc
         </Card>
       </div>
 
-      <Card className="lg:sticky lg:top-24">
+      <Card className={onDone ? "lg:sticky lg:top-0" : "lg:sticky lg:top-24"}>
         <CardTitle icon={BadgePercent}>Özet</CardTitle>
         {[["Üye", mem?.full_name ?? "—"], ["Paket", pkg?.name ?? "—"], ["Dönem", `${date(start)} – ${date(ends)}`], ["Dondurma hakkı", `${pkg?.freeze_days ?? 0} gün`], ["Liste fiyatı", tl(pkg?.price)], ["İndirim", pct ? `%${pct} · −${tl((pkg?.price ?? 0) - total)}` : "—"], ["Ödeme", inst > 1 ? `${inst} × ${tl(Math.round(total / inst))}` : "Peşin"]].map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3 text-[14px]"><span className="text-muted">{k}</span><span className="text-right font-medium">{v}</span></div>
         ))}
         <div className="flex items-baseline justify-between border-t-[1.5px] border-line pt-3"><span className="text-[14px] font-semibold">Toplam</span><span className="tnum text-[28px] font-semibold tracking-tight">{tl(total)}</span></div>
-        {state?.error && <Alert tone="error">{state.error}</Alert>}
+        {state && "error" in state && state.error && <Alert tone="error">{state.error}</Alert>}
         <Button variant="primary" disabled={pending || !mem} className="min-h-12 text-[15px]">{pending ? "Kaydediliyor…" : "Satışı kaydet"}</Button>
         <p className="text-[12.5px] text-subtle">Tahsilatı POS&apos;tan alıp fiş numarasını girin. Kurallar (indirim, taksit, tavan) sunucuda da denetlenir.</p>
       </Card>

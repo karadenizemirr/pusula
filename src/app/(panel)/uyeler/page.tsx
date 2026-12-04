@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Download, Search, UserPlus, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Search, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar, Badge, Card, Empty, LinkButton, PageHeader, Segmented, inputCls, td, th } from "@/components/ui";
 import { date, initials, maskPhone } from "@/lib/format";
+import { MemberLink, QuickTrigger } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 const FILTERS = ["", "Aktif", "Bitiyor", "Donduruldu", "Süresi doldu", "Aday"];
@@ -29,7 +30,7 @@ export default async function Uyeler({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <PageHeader title="Üyeler" sub={`${counts[""]} kayıt · ${counts["Aktif"] ?? 0} aktif`} actions={<><a href={`/uyeler/csv?durum=${encodeURIComponent(durum)}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[14px] font-semibold shadow-card hover:bg-soft"><Download size={16} aria-hidden="true" />CSV</a><LinkButton href="/on-kayitlar">Ön kayıtlar</LinkButton><LinkButton href="/uyeler/yeni" variant="primary" icon={UserPlus}>Yeni üye</LinkButton></>} />
+      <PageHeader title="Üyeler" sub={`${counts[""]} kayıt · ${counts["Aktif"] ?? 0} aktif`} actions={<><a href={`/uyeler/csv?durum=${encodeURIComponent(durum)}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-[14px] font-semibold shadow-card hover:bg-soft"><Download size={16} aria-hidden="true" />CSV</a><LinkButton href="/on-kayitlar">Ön kayıtlar</LinkButton><QuickTrigger kind="new" variant="primary" icon="user">Yeni üye</QuickTrigger></>} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented active={durum} items={FILTERS.map((f) => ({ key: f, label: f || "Tümü", href: href({ durum: f, s: "1" }), count: counts[f] ?? 0 }))} />
         <form className="flex w-full max-w-md items-center gap-2" role="search">
@@ -51,10 +52,10 @@ export default async function Uyeler({ searchParams }: { searchParams: Promise<{
               {rows?.map((m) => (
                 <tr key={m.id} className="group hover:bg-[#FAFAF8]">
                   <td className={td}>
-                    <Link href={`/uyeler/${m.id}`} className="flex items-center gap-3">
+                    <MemberLink id={m.id} className="flex items-center gap-3">
                       <Avatar text={initials(m.full_name)} size={34} tone={m.display_status === "Aday" ? "violet" : m.display_status === "Süresi doldu" ? "gray" : "blue"} />
                       <span className="flex flex-col leading-tight"><span className="font-semibold group-hover:text-brand">{m.full_name}</span><span className="tnum text-[12px] text-subtle">No {m.member_no}</span></span>
-                    </Link>
+                    </MemberLink>
                   </td>
                   <td className={td + " tnum whitespace-nowrap text-muted"}>{maskPhone(m.phone)}</td>
                   <td className={td + " text-muted"}>{m.exam ?? "—"}</td>

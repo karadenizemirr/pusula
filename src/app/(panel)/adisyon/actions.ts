@@ -8,6 +8,8 @@ export type MemberHit = { id: string; full_name: string; member_no: number; phon
 export async function searchMembers(q: string): Promise<MemberHit[]> {
   const s = q.trim();
   if (s.length < 2) return [];
+  if (process.env.PANEL_PREVIEW === "1" && process.env.NODE_ENV !== "production")
+    return [{ id: "m1", full_name: "Elif Yıldız", member_no: 1042, phone: "5321234567", display_status: "Aktif", package_name: "Aylık", days_left: 18 }, { id: "m2", full_name: "Emre Kaya", member_no: 1043, phone: "5339876543", display_status: "Bitiyor", package_name: "Aylık", days_left: 2 }];
   const supabase = await createClient();
   const digits = s.replace(/\D/g, "");
   let query = supabase.from("member_overview").select("id, full_name, member_no, phone, display_status, package_name, days_left").limit(8);

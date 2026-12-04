@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardTitle, PageHeader } from "@/components/ui";
 import { date, todayISO } from "@/lib/format";
@@ -6,6 +5,7 @@ import { AssignForm } from "./assign-form";
 import { releaseLocker, renewLocker } from "./actions";
 import { LockerManage } from "./manage";
 import { isAdmin } from "@/lib/auth";
+import { MemberLink } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 type L = { code: string; membership_id: string | null; memberships: { ends_on: string; member_id: string; members: { full_name: string } | null } | null };
@@ -35,7 +35,7 @@ export default async function Dolaplar() {
               <div key={l.code} className={`flex min-h-[74px] flex-col justify-between rounded-xl p-2.5 text-[13px] ${s === "free" ? "bg-soft" : s === "taken" ? "bg-brand text-white" : "bg-accent text-night"}`}>
                 <b>{l.code}</b>
                 {l.memberships ? (
-                  <span><Link href={`/uyeler/${l.memberships.member_id}`} className="font-semibold underline-offset-2 hover:underline">{l.memberships.members?.full_name}</Link><br />{date(l.memberships.ends_on, { day: "numeric", month: "short" })}</span>
+                  <span><MemberLink id={l.memberships.member_id} className="font-semibold underline-offset-2 hover:underline">{l.memberships.members?.full_name}</MemberLink><br />{date(l.memberships.ends_on, { day: "numeric", month: "short" })}</span>
                 ) : <span className="text-muted">Boş</span>}
               </div>
             );

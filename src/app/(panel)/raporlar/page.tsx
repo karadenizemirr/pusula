@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Download } from "lucide-react";
 import { Card, CardTitle, Delta, PageHeader, Segmented } from "@/components/ui";
 import { CATEGORY, SOURCE, LEAD, perms } from "@/lib/ops";
 import { addDays, date, tl, todayISO } from "@/lib/format";
+import { MemberLink } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 const RANGES = [{ d: 7, l: "Son 7 gün" }, { d: 30, l: "Son 30 gün" }, { d: 90, l: "Son 90 gün" }];
@@ -193,7 +193,7 @@ export default async function Raporlar({ searchParams }: { searchParams: Promise
         {!lostMembers?.length && <p className="text-sm text-muted">Bu dönemde bitip yenilenmeyen üyelik yok.</p>}
         {lostMembers?.map((m) => (
           <div key={m.id} className="flex items-center justify-between border-b border-soft py-2 last:border-0">
-            <Link href={`/uyeler/${m.id}`} className="font-semibold">{m.full_name}</Link>
+            <MemberLink id={m.id} className="font-semibold">{m.full_name}</MemberLink>
             <a className="text-sm font-semibold text-brand" href={`https://wa.me/90${m.phone.slice(-10)}`} target="_blank" rel="noreferrer">WhatsApp</a>
           </div>
         ))}

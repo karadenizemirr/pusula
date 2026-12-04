@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, MessageCircle, Trash, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +10,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { todayISO } from "@/lib/format";
 import { setEventWeb } from "../../web/actions";
 import { EventForm, KINDS } from "../form";
+import { MemberLink } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 const hm = (iso: string, k: "d" | "t") => { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)); const g = (t: string) => p.find((x) => x.type === t)?.value ?? ""; return k === "d" ? `${g("year")}-${g("month")}-${g("day")}` : `${g("hour")}:${g("minute")}`; };
@@ -38,7 +38,7 @@ export default async function Etkinlik({ params }: { params: Promise<{ id: strin
           <div className="p-5 pb-2"><CardTitle icon={Users} sub={`${regs.filter((r) => r.attended).length} katıldı`}>Kayıtlılar · {regs.length}{e.capacity ? ` / ${e.capacity}` : ""}</CardTitle></div>
           {regs.length ? regs.map((r) => { const n = r.members?.full_name ?? r.name ?? "—"; const ph = r.members?.phone ?? r.phone; return (
             <div key={r.id} className="flex flex-wrap items-center gap-3 border-b border-soft px-5 py-2.5 last:border-0">
-              <span className="flex-1 text-[14.5px] font-semibold">{r.members ? <Link href={`/uyeler/${r.members.id}`} className="hover:text-brand">{n}</Link> : <>{n} <span className="text-[12px] font-normal text-subtle">misafir</span></>}</span>
+              <span className="flex-1 text-[14.5px] font-semibold">{r.members ? <MemberLink id={r.members.id} className="hover:text-brand">{n}</MemberLink> : <>{n} <span className="text-[12px] font-normal text-subtle">misafir</span></>}</span>
               {ph && <a href={waLink(ph, msg)} target="_blank" rel="noreferrer" aria-label={`${n} hatırlat`} className="rounded-lg border border-line p-1.5 text-ok hover:bg-ok-tint"><MessageCircle size={15} /></a>}
               <form action={toggleAttend}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="event_id" value={e.id} /><input type="hidden" name="attended" value={r.attended ? "0" : "1"} />
                 <button className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-semibold ${r.attended ? "bg-ok text-white" : "border border-line hover:bg-soft"}`}><Check size={14} aria-hidden="true" />{r.attended ? "Katıldı" : "Yoklama"}</button></form>

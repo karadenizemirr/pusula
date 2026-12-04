@@ -9,6 +9,7 @@ import { VisitList } from "@/components/visit-list";
 import { date, tl, todayISO, addDays } from "@/lib/format";
 import { HOURS, hourlyPresence, ist, startOfDayISO } from "@/lib/time";
 import { decideFreeze } from "./uyeler/actions";
+import { MemberLink, QuickTrigger } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export default async function Bugun() {
   return (
     <>
       <PageHeader title={`${greet()}, ${me?.full_name.split(" ")[0] ?? ""}`} sub={date(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-        actions={<><LinkButton href="/uyeler/yeni" icon={UserPlus}>Yeni üye</LinkButton><LinkButton href="/paket-sat" icon={Wallet}>Paket sat</LinkButton><LinkButton href="/kasa" variant="primary" icon={Ticket}>Tek giriş</LinkButton></>} />
+        actions={<><QuickTrigger kind="new" icon="user">Yeni üye</QuickTrigger><QuickTrigger kind="sell" icon="wallet">Paket sat</QuickTrigger><LinkButton href="/kasa" variant="primary" icon={Ticket}>Tek giriş</LinkButton></>} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="flex-row items-center gap-5">
@@ -109,7 +110,7 @@ export default async function Bugun() {
             {ending.data?.map((m) => (
               <div key={m.id} className="flex items-center gap-3 rounded-xl px-1 py-2.5">
                 <span className="flex size-8 items-center justify-center rounded-lg bg-warn-tint text-warn"><CalendarClock size={16} aria-hidden="true" /></span>
-                <div className="flex min-w-0 flex-1 flex-col"><Link href={`/uyeler/${m.id}`} className="truncate text-[14px] font-semibold hover:text-brand">{m.full_name}</Link>
+                <div className="flex min-w-0 flex-1 flex-col"><MemberLink id={m.id} className="truncate text-[14px] font-semibold hover:text-brand">{m.full_name}</MemberLink>
                   <span className="text-[12.5px] text-subtle">{m.package_name} · {m.days_left === 0 ? "bugün bitiyor" : `${m.days_left} gün kaldı`}</span></div>
                 <a className="flex size-8 items-center justify-center rounded-lg border border-line text-ok hover:bg-ok-tint" target="_blank" rel="noreferrer" aria-label={`${m.full_name} için WhatsApp hatırlatması`}
                   href={`https://wa.me/90${m.phone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Merhaba ${m.full_name.split(" ")[0]}, Pusula üyeliğin ${date(m.ends_on, { day: "numeric", month: "long" })} tarihinde bitiyor. Yenilemek için kasaya uğrayabilirsin.`)}`}><MessageCircle size={16} /></a>

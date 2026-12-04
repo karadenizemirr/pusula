@@ -29,6 +29,8 @@ export async function createMember(_: unknown, formData: FormData) {
   }).select("id").single();
   if (error) return { error: error.code === "23505" ? "Bu telefonla kayıtlı bir üye var." : error.message };
   revalidatePath("/uyeler");
+  // Pencereden çağrıldıysa yönlendirme yerine sonucu döndür; pencere sıradaki adıma geçer
+  if (formData.get("stay") === "1") return { ok: true as const, id: data.id as string, candidate: d.candidate === "on" };
   redirect(d.candidate === "on" ? `/uyeler/${data.id}` : `/paket-sat?uye=${data.id}`);
 }
 

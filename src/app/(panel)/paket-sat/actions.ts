@@ -32,5 +32,6 @@ export async function sellPackage(_: unknown, f: FormData) {
   revalidatePath("/satislar");
   revalidatePath("/tahsilatlar");
   revalidatePath(`/uyeler/${member_id}`);
+  if (f.get("stay") === "1") return { ok: true as const, id: (data as { id: string }).id, member_id };
   redirect(`/uyeler/${member_id}?satis=${(data as { id: string }).id}`);
 }

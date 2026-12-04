@@ -1,10 +1,11 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { endFreezeNow, scan, sellSingleEntry, type ScanResult } from "./actions";
 import { ArrowDownLeft, ArrowUpRight, Ban, QrCode, SearchX, Ticket } from "lucide-react";
 import { Alert, Avatar, Button, Field, inputCls } from "@/components/ui";
 import { initials } from "@/lib/format";
+import { MemberLink } from "@/components/quick";
 
 export function KasaClient() {
   const [code, setCode] = useState("");
@@ -15,6 +16,18 @@ export function KasaClient() {
   const [sellMsg, setSellMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [pay, setPay] = useState<"card" | "cash">("card");
+  // Sonuç 8 sn sonra kaybolur; okuyucu odağı hep kod kutusunda kalır (başka bir alana yazılmıyorsa)
+  useEffect(() => { if (!res) return; const t = setTimeout(() => setRes(null), 8000); return () => clearTimeout(t); }, [res]);
+  useEffect(() => {
+    const back = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, select, textarea, [role=dialog], a")) return;
+      setTimeout(() => { if (!document.querySelector("[role=dialog]")) inputRef.current?.focus(); }, 0);
+    };
+    document.addEventListener("click", back);
+    return () => document.removeEventListener("click", back);
+  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +49,7 @@ export function KasaClient() {
         <div role="radiogroup" aria-label="Salon" className="inline-flex rounded-xl bg-white/[0.06] p-1">
           {(["odak", "meydan"] as const).map((h) => (
             <button type="button" key={h} role="radio" aria-checked={hall === h} onClick={() => setHall(h)}
-              className={`min-h-9 rounded-lg px-4 text-[13px] font-semibold transition ${hall === h ? "bg-accent text-night" : "text-[#A9ACBA] hover:text-white"}`}>
+              className={`min-h-11 rounded-lg px-5 text-[14px] font-semibold transition ${hall === h ? "bg-accent text-night" : "text-[#A9ACBA] hover:text-white"}`}>
               {h === "odak" ? "Odak Salonu" : "Meydan"}
             </button>
           ))}
@@ -44,23 +57,28 @@ export function KasaClient() {
         <div className="flex w-full max-w-md gap-2">
           <label className="sr-only" htmlFor="kod">QR, üye no ya da telefon</label>
           <input id="kod" ref={inputRef} autoFocus value={code} onChange={(e) => setCode(e.target.value)} placeholder="QR, üye no ya da telefon"
-            className="h-12 flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 text-[15px] text-white outline-none placeholder:text-[#6E7183] focus:border-accent focus:ring-4 focus:ring-accent/15" />
-          <Button variant="primary" disabled={pending} className="h-12">{pending ? "…" : "Gönder"}</Button>
+            className="h-14 flex-1 rounded-xl border border-white/10 bg-white/[0.06] px-4 text-[17px] text-white outline-none placeholder:text-[#6E7183] focus:border-accent focus:ring-4 focus:ring-accent/15" />
+          <Button variant="primary" disabled={pending} className="h-14 px-6 text-[15px]">{pending ? "…" : "Gönder"}</Button>
         </div>
       </form>
 
       {res && <ResultCard res={res} onUnfreeze={res.result === "denied" && res.freeze_id ? () => start(async () => setRes(await endFreezeNow(res.freeze_id!, lastCode, hall))) : undefined} />}
 
       <form action={(fd) => start(async () => { setSellMsg(null); const r = await sellSingleEntry(fd); if (r.ok) setTicket(r); else setSellMsg(r.message); })}
-        className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
+        id="tek-giris" className="flex scroll-mt-24 flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
         <div className="flex items-center gap-2.5"><span className="flex size-8 items-center justify-center rounded-lg bg-[#FFF6CC] text-[#7A5D00]"><Ticket size={16} aria-hidden="true" /></span>
           <div><h2 className="text-[15px] font-semibold">Tek giriş sat</h2><p className="text-[13px] text-subtle">200 ₺ · kapanışa kadar, bir ikram dahil</p></div></div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Ödeme"><select name="payment" className={inputCls}><option value="card">Kredi kartı</option><option value="cash">Nakit</option></select></Field>
-          <Field label="POS fiş no"><input name="pos" className={inputCls} placeholder="Örn. 4472" /></Field>
+          <div className="flex flex-col gap-1.5 text-[13px] font-semibold">Ödeme
+            <input type="hidden" name="payment" value={pay} />
+            <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-soft p-1">
+              {([["card", "Kart"], ["cash", "Nakit"]] as const).map(([k, l]) => <button type="button" key={k} onClick={() => setPay(k)} aria-pressed={pay === k} className={`min-h-10 rounded-lg text-[14px] font-semibold ${pay === k ? "bg-white text-ink shadow-card" : "text-muted"}`}>{l}</button>)}
+            </div>
+          </div>
+          {pay === "card" ? <Field label="POS fiş no"><input name="pos" inputMode="numeric" className={inputCls} placeholder="Örn. 4472" /></Field> : <span />}
         </div>
         {sellMsg && <Alert tone="error">{sellMsg}</Alert>}
-        <div><Button variant="dark" icon={Ticket} disabled={pending}>Bileti oluştur</Button></div>
+        <div><Button variant="dark" icon={Ticket} disabled={pending} className="min-h-12 px-5">Bileti oluştur</Button></div>
         {ticket && (
           <div className="flex items-center gap-4 rounded-xl border border-dashed border-line bg-[#FAFAF8] p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -87,7 +105,7 @@ function ResultCard({ res, onUnfreeze }: { res: ScanResult; onUnfreeze?: () => v
     <div role="status" className={`fade-in flex flex-wrap items-center gap-4 rounded-2xl border p-5 shadow-card ${tone}`}>
       <Avatar text={initials(res.name)} size={48} tone={ok ? "blue" : "red"} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[17px] font-semibold">{res.member_id ? <Link href={`/uyeler/${res.member_id}`} className="hover:text-brand">{res.name}</Link> : res.name}</span>
+        <span className="truncate text-[17px] font-semibold">{res.member_id ? <MemberLink id={res.member_id} className="hover:text-brand">{res.name}</MemberLink> : res.name}</span>
         <span className="text-[13.5px] text-muted">
           {res.result === "checked_in" && (res.days_left != null ? `Üyeliğin bitmesine ${res.days_left} gün` : res.detail)}
           {res.result === "checked_out" && (res.minutes != null ? `Bugün ${Math.floor(res.minutes / 60)} sa ${res.minutes % 60} dk çalıştı` : res.detail)}

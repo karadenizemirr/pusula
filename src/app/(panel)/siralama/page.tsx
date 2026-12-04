@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Monitor, Trophy } from "lucide-react";
 import { Card, CardTitle, Empty, LinkButton, PageHeader, Segmented, td, th } from "@/components/ui";
 import { hm, leaders, PERIODS } from "@/lib/leader";
+import { MemberLink } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 const MEDAL = ["bg-accent text-night", "bg-[#D9DCE5] text-night", "bg-[#E8C9A6] text-night"];
@@ -20,7 +20,7 @@ export default async function Siralama({ searchParams }: { searchParams: Promise
             <tbody>{list.map((l, i) => (
               <tr key={l.member_id}>
                 <td className={td}><span className={`tnum flex size-8 items-center justify-center rounded-full text-[13px] font-bold ${MEDAL[i] ?? "bg-soft text-muted"}`}>{l.rank}</span></td>
-                <td className={td + " font-semibold"}><Link href={`/uyeler/${l.member_id}`} className="hover:text-brand">{l.display_name}</Link></td>
+                <td className={td + " font-semibold"}><MemberLink id={l.member_id} className="hover:text-brand">{l.display_name}</MemberLink></td>
                 <td className={td + " text-muted"}>{l.exam ?? "—"}</td>
                 <td className={td + " tnum"}>{l.visits}</td>
                 <td className={td + " tnum font-semibold"}>{hm(l.minutes)}</td>

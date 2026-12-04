@@ -11,6 +11,7 @@ import { addNote, endFreeze, forgetMember, freeze, reissueQr, updateMember } fro
 import { ConfirmButton } from "@/components/confirm-button";
 import { currentStaff } from "@/lib/auth";
 import { RefundForm } from "./refund-form";
+import { QuickTrigger } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 type Ev = { at: string; icon: typeof Ticket; tone: string; title: string; sub?: string };
@@ -86,7 +87,7 @@ export default async function UyeDetay({ params, searchParams }: { params: Promi
           <LinkButton href={`/kart/${m.id}`} icon={Printer}>Kart</LinkButton>
           {cur && <LinkButton href={`/belge/sozlesme/${cur.id}`} icon={Receipt}>Sözleşme</LinkButton>}
           <LinkButton href={`/belge/kvkk/${m.id}`} icon={NotebookPen}>KVKK formu</LinkButton>
-          <LinkButton href={`/paket-sat?uye=${m.id}`} variant="primary" icon={Wallet}>{cur ? "Paket yenile" : "Paket sat"}</LinkButton>
+          <QuickTrigger kind="sell" member={m.id} variant="primary" icon="wallet">{cur ? "Paket yenile" : "Paket sat"}</QuickTrigger>
         </div>
       </header>
       {hata && <Alert tone="error">{hata}</Alert>}
@@ -113,7 +114,7 @@ export default async function UyeDetay({ params, searchParams }: { params: Promi
               {plan.length > 0 && <div className="flex justify-between text-[13.5px]"><span className="text-white/80">Taksit planı</span><b>{plan.filter((p) => p.paid_at).length}/{plan.length} ödendi · {tl(planPaid)}</b></div>}
             </section>
           ) : (
-            <Card><CardTitle icon={Wallet} sub="Paket satarak üyeliği başlatın.">Aktif üyelik yok</CardTitle><div><LinkButton href={`/paket-sat?uye=${m.id}`} variant="primary">Paket sat</LinkButton></div></Card>
+            <Card><CardTitle icon={Wallet} sub="Paket satarak üyeliği başlatın.">Aktif üyelik yok</CardTitle><div><QuickTrigger kind="sell" member={m.id} variant="primary">Paket sat</QuickTrigger></div></Card>
           )}
 
           <Card>

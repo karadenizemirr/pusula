@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Download, Receipt } from "lucide-react";
 import { Alert, Badge, Card, Empty, PageHeader, Segmented, Stat, td, th } from "@/components/ui";
 import { VoidForm } from "@/components/void-form";
 import { loadJournal, rangeOf, RANGES } from "@/lib/journal";
 import { date, payLabel, time, tl } from "@/lib/format";
+import { MemberLink } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 const TABS = [{ k: "paket", l: "Paket satışları" }, { k: "adisyon", l: "Adisyonlar" }, { k: "iade", l: "İadeler" }];
@@ -41,7 +41,7 @@ export default async function Satislar({ searchParams }: { searchParams: Promise
                 <td className={td + " tnum font-semibold"}>#{s.receipt_no}</td>
                 <td className={td + " tnum whitespace-nowrap"}>{date(s.created_at, { day: "numeric", month: "short" })} {time(s.created_at)}</td>
                 <td className={td + " max-w-[300px] truncate"}>{s.sale_items.map((i) => `${i.name}${Number(i.qty) > 1 ? ` ×${Number(i.qty)}` : ""}`).join(", ")}</td>
-                <td className={td}>{s.members ? <Link className="hover:text-brand" href={`/uyeler/${s.members.id}`}>{s.members.full_name}</Link> : "—"}</td>
+                <td className={td}>{s.members ? <MemberLink id={s.members.id} className="hover:text-brand">{s.members.full_name}</MemberLink> : "—"}</td>
                 <td className={td}>{payLabel[s.payment]}{s.pos_receipt_no ? ` · ${s.pos_receipt_no}` : ""}</td>
                 <td className={td + " text-muted"}>{s.seller?.full_name}</td>
                 <td className={td + " tnum text-right font-semibold"}>{s.status === "voided" ? <s>{tl(s.total)}</s> : tl(s.total)}</td>
@@ -54,7 +54,7 @@ export default async function Satislar({ searchParams }: { searchParams: Promise
             <tbody>{(tur === "iade" ? j.refunds : j.pkg).map((s) => tur === "iade" ? (
               <tr key={s.id}>
                 <td className={td + " tnum"}>{date(s.refunded_at)}</td>
-                <td className={td}><Link className="font-semibold hover:text-brand" href={`/uyeler/${s.members?.id}`}>{s.members?.full_name}</Link></td>
+                <td className={td}><MemberLink id={s.members?.id ?? ""} className="font-semibold hover:text-brand">{s.members?.full_name}</MemberLink></td>
                 <td className={td}>{s.packages?.name}</td>
                 <td className={td + " tnum"}>{tl(s.total)}</td>
                 <td className={td + " tnum font-semibold text-bad"}>{tl(s.refund_amount)}</td>
@@ -65,7 +65,7 @@ export default async function Satislar({ searchParams }: { searchParams: Promise
             ) : (
               <tr key={s.id}>
                 <td className={td + " tnum whitespace-nowrap"}>{date(s.created_at, { day: "numeric", month: "short" })} {time(s.created_at)}</td>
-                <td className={td}>{s.members ? <Link className="font-semibold hover:text-brand" href={`/uyeler/${s.members.id}`}>{s.members.full_name}</Link> : <span className="text-muted">Tek giriş</span>}</td>
+                <td className={td}>{s.members ? <MemberLink id={s.members.id} className="font-semibold hover:text-brand">{s.members.full_name}</MemberLink> : <span className="text-muted">Tek giriş</span>}</td>
                 <td className={td}>{s.packages?.name}</td>
                 <td className={td + " tnum whitespace-nowrap text-[13px]"}>{s.packages?.kind === "single_entry" ? "—" : `${date(s.starts_on, { day: "numeric", month: "short" })} – ${date(s.ends_on, { day: "numeric", month: "short", year: "2-digit" })}`}</td>
                 <td className={td + " tnum"}>{Number(s.discount_pct) ? `%${Number(s.discount_pct)}` : "—"}</td>

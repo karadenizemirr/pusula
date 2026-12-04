@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { CalendarCheck2, MessageCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardTitle, Empty, PageHeader, Segmented, Stat, td, th } from "@/components/ui";
 import { PayForm } from "@/components/pay-form";
 import { waLink } from "@/lib/ops";
 import { addDays, date, payLabel, tl, todayISO } from "@/lib/format";
+import { MemberLink } from "@/components/quick";
 
 export const dynamic = "force-dynamic";
 type Row = { id: string; seq: number; due_on: string; amount: number; paid_at: string | null; paid_method: string | null; memberships: { id: string; installments: number; members: { id: string; full_name: string; phone: string; guardian_phone: string | null } | null; packages: { name: string } | null } | null };
@@ -51,7 +51,7 @@ export default async function Tahsilatlar({ searchParams }: { searchParams: Prom
                 const msg = `Merhaba ${m?.full_name.split(" ")[0] ?? ""}, Pusula ${r.memberships?.packages?.name ?? ""} paketinin ${r.seq}. taksiti (${tl(r.amount)}) ${date(r.due_on, { day: "numeric", month: "long" })} vadeliydi. Havaleyi yaptıysan dekontu bu numaraya gönderebilirsin. Teşekkürler!`;
                 return (
                   <tr key={r.id}>
-                    <td className={td}><Link href={`/uyeler/${m?.id}`} className="font-semibold hover:text-brand">{m?.full_name ?? "—"}</Link></td>
+                    <td className={td}><MemberLink id={m?.id ?? ""} className="font-semibold hover:text-brand">{m?.full_name ?? "—"}</MemberLink></td>
                     <td className={td}>{r.memberships?.packages?.name}</td>
                     <td className={td + " tnum"}>{r.seq} / {r.memberships?.installments}</td>
                     <td className={td + " tnum"}>{date(r.due_on)}{late && <span className="ml-2 rounded-md bg-bad-tint px-1.5 py-0.5 text-[11.5px] font-semibold text-bad">{days} gün gecikti</span>}</td>
