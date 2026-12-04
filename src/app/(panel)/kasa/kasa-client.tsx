@@ -11,7 +11,7 @@ export function KasaClient() {
   const [hall, setHall] = useState<"odak" | "meydan">("odak");
   const [res, setRes] = useState<ScanResult | null>(null);
   const [lastCode, setLastCode] = useState("");
-  const [ticket, setTicket] = useState<{ qr: string; code: string } | null>(null);
+  const [ticket, setTicket] = useState<{ qr: string; code: string; free: boolean } | null>(null);
   const [sellMsg, setSellMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,7 +54,7 @@ export function KasaClient() {
       <form action={(fd) => start(async () => { setSellMsg(null); const r = await sellSingleEntry(fd); if (r.ok) setTicket(r); else setSellMsg(r.message); })}
         className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
         <div className="flex items-center gap-2.5"><span className="flex size-8 items-center justify-center rounded-lg bg-[#FFF6CC] text-[#7A5D00]"><Ticket size={16} aria-hidden="true" /></span>
-          <div><h2 className="text-[15px] font-semibold">Tek giriş sat</h2><p className="text-[13px] text-subtle">200 ₺ · kapanışa kadar, bir ikram dahil</p></div></div>
+          <div><h2 className="text-[15px] font-semibold">Tek giriş sat</h2><p className="text-[13px] text-subtle">200 ₺ · kapanışa kadar, bir ikram dahil · açılış ayında ücretsiz</p></div></div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Ödeme"><select name="payment" className={inputCls}><option value="card">Kredi kartı</option><option value="cash">Nakit</option></select></Field>
           <Field label="POS fiş no"><input name="pos" className={inputCls} placeholder="Örn. 4472" /></Field>
@@ -65,7 +65,7 @@ export function KasaClient() {
           <div className="flex items-center gap-4 rounded-xl border border-dashed border-line bg-[#FAFAF8] p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={ticket.qr} alt="Tek giriş QR kodu" width={112} height={112} className="rounded-lg bg-white p-1.5" />
-            <div className="flex flex-col gap-1 text-[13.5px]"><b>Bilet hazır</b><span className="text-muted">Fişe bastırın ya da hemen okutun.</span><span className="font-mono text-[12px] text-subtle">{ticket.code}</span></div>
+            <div className="flex flex-col gap-1 text-[13.5px]"><b>Bilet hazır</b>{ticket.free && <span className="font-semibold text-brand">Açılış ayı: ücretsiz, tahsilat yok</span>}<span className="text-muted">Fişe bastırın ya da hemen okutun.</span><span className="font-mono text-[12px] text-subtle">{ticket.code}</span></div>
           </div>
         )}
       </form>
