@@ -6,9 +6,9 @@ import { track } from "./track";
 export function WhatsAppFab({ number }: { number: string }) {
   return (
     <motion.a href={waLink(number, "Merhaba, Pusula hakkında bilgi almak istiyorum.")} target="_blank" rel="noreferrer" onClick={() => track("whatsapp")} aria-label="WhatsApp'tan yaz"
-      initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 1.2, type: "spring", stiffness: 260, damping: 18 }} whileHover={{ scale: 1.08 }}
-      className="fixed bottom-5 right-5 z-30 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,.7)]">
-      <MessageCircle size={26} aria-hidden="true" />
+      initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.5, duration: 0.5 }}
+      className="fixed bottom-5 right-5 z-30 flex size-12 items-center justify-center rounded-full border border-black/[0.06] bg-white/80 text-[#1DA851] shadow-[0_8px_28px_-10px_rgba(0,0,0,.35)] backdrop-blur-xl transition-transform hover:scale-105">
+      <MessageCircle size={22} aria-hidden="true" />
     </motion.a>
   );
 }

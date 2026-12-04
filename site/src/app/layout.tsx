@@ -9,7 +9,6 @@ import { Track } from "@/components/track";
 import { WhatsAppFab } from "@/components/whatsapp-fab";
 
 const inter = localFont({ src: "../fonts/Inter.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
-const unbounded = localFont({ src: "../fonts/Unbounded.woff2", variable: "--font-unbounded", weight: "200 900", display: "swap" });
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://pusula-site-tawny.vercel.app";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,13 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/" },
   };
 }
-export const viewport: Viewport = { themeColor: "#0D0F1A" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const data = await getSite().catch(() => null);
   const site = data?.site;
   return (
-    <html lang="tr" className={`${inter.variable} ${unbounded.variable}`}>
+    <html lang="tr" className={inter.variable}>
       <body className="font-sans">
         <MotionProvider>
           <a href="#icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">İçeriğe geç</a>

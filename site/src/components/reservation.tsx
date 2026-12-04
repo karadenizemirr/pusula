@@ -72,10 +72,10 @@ export function Reservation({ initial, whatsapp }: { initial: SeatMap; whatsapp:
       {!map.open && (
         <div className="flex flex-col gap-3 rounded-[28px] bg-night p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-9">
           <div className="flex flex-col gap-2">
-            <span className="display text-[24px] sm:text-[28px]">Rezervasyon açılışla birlikte başlıyor.</span>
+            <span className="display text-[26px] sm:text-[32px]">Rezervasyon açılışla birlikte başlıyor.</span>
             <p className="max-w-[560px] text-[16px] text-white/75">{map.opens_on ? `${longDate(map.opens_on)} itibarıyla masa ayırabileceksin.` : "Açılış tarihimiz netleşince buradan masa ayırabileceksin."} Şimdilik planı inceleyebilir, ön kayıt bırakarak ilk haberi alabilirsin.</p>
           </div>
-          <Link href="/#onkayit" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-night">Ön kayıt ol</Link>
+          <Link href="/#onkayit" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-ink">Ön kayıt ol</Link>
         </div>
       )}
 
@@ -118,7 +118,7 @@ export function Reservation({ initial, whatsapp }: { initial: SeatMap; whatsapp:
         </div>
 
         {/* harita */}
-        <div className="relative rounded-[28px] border-[1.5px] border-line bg-white p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div className="relative rounded-[28px] bg-paper p-3 sm:p-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <Legend />
           <div className={`transition-opacity ${loading ? "opacity-50" : ""}`}>
             <PlanSvg seats={map.seats} filter={filter} sel={sel} interactive={map.open} onPick={(c) => setSel(c === sel ? null : c)} />
@@ -189,9 +189,9 @@ function Legend() {
 function PlanSvg({ seats, filter, sel, interactive, onPick }: { seats: Seat[]; filter: FKey; sel: string | null; interactive: boolean; onPick: (c: string) => void }) {
   const H = D - X0;
   const T = ({ x, y, children, size = 0.34, fill = "#7C7F8E", w = 700 }: { x: number; y: number; children: React.ReactNode; size?: number; fill?: string; w?: number }) =>
-    <text x={x} y={y} fontSize={size} fill={fill} fontWeight={w} textAnchor="middle" dominantBaseline="middle" style={{ fontFamily: "var(--font-inter)", letterSpacing: ".04em" }}>{children}</text>;
+    <text x={x} y={y} fontSize={size} fill={fill} fontWeight={w} textAnchor="middle" dominantBaseline="middle" style={{ fontFamily: "var(--font-inter)" }}>{children}</text>;
   return (
-    <svg viewBox={`-0.4 -0.4 ${W + 0.8} ${H + 1.9}`} className="mx-auto block h-auto w-full max-w-[560px] select-none" role="img" aria-label="Pusula salon planı ve masalar">
+    <svg viewBox={`-0.4 -0.4 ${W + 0.8} ${H + 1.9}`} className="mx-auto block h-auto w-full max-w-[560px] select-none" style={{ letterSpacing: 0 }} role="img" aria-label="Pusula salon planı ve masalar">
       {/* alanlar */}
       <rect {...box(21.7, D, 0, W)} fill="#EEF2FF" />
       <rect {...box(X0, 21.7, 0, 9)} fill="#FBF7E8" />
@@ -248,7 +248,7 @@ function PlanSvg({ seats, filter, sel, interactive, onPick }: { seats: Seat[]; f
 function Confirmation({ s, onNew }: { s: NonNullable<Awaited<ReturnType<typeof reserveSeat>>>; onNew: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto flex max-w-[620px] flex-col items-center gap-6 rounded-[32px] bg-night px-6 py-12 text-center text-white sm:px-12">
-      <span className="flex size-16 items-center justify-center rounded-2xl bg-accent text-night"><CheckCircle2 size={32} aria-hidden="true" /></span>
+      <span className="flex size-16 items-center justify-center rounded-full bg-white text-brand"><CheckCircle2 size={32} aria-hidden="true" /></span>
       <h2 className="display text-[30px] sm:text-[36px]">Masan ayrıldı.</h2>
       <div className="grid w-full grid-cols-3 gap-2 text-left">
         <Info icon={<Ticket size={16} />} k="Masa" v={s.seat!} />

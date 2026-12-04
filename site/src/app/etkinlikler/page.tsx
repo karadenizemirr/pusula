@@ -14,11 +14,11 @@ export default async function Etkinlikler() {
   const d = await getSite();
   return (
     <>
-      <PageHero eyebrow="ETKİNLİKLER" title={<>Çalışmanın <span className="band">dışında da</span> buradayız.</>} lead="Söyleşiler, kitap sohbetleri, atölyeler ve haftalık meydan okumalar. Kontenjan sınırlı; kaydını aşağıdan yap, seni hatırlatma mesajıyla bekleyelim." />
+      <PageHero eyebrow="Etkinlikler" title={<>Çalışmanın <span className="band">dışında da</span> buradayız.</>} lead="Söyleşiler, kitap sohbetleri, atölyeler ve haftalık meydan okumalar. Kontenjan sınırlı; kaydını aşağıdan yap, seni hatırlatma mesajıyla bekleyelim." />
       <section className="py-20">
         <Wrap>
           {d.events.length ? (
-            <Stagger className="grid gap-5 lg:grid-cols-2">{d.events.map((e) => <Item key={e.id} className="h-full"><div className="h-full rounded-3xl border-[1.5px] border-line"><EventCard e={e} /></div></Item>)}</Stagger>
+            <Stagger className="grid gap-5 lg:grid-cols-2">{d.events.map((e) => <Item key={e.id} className="h-full"><EventCard e={e} /></Item>)}</Stagger>
           ) : (
             <div className="flex flex-col items-center gap-5 rounded-[28px] bg-paper px-6 py-20 text-center">
               <span className="flex size-16 items-center justify-center rounded-2xl bg-white text-brand"><CalendarHeart size={30} aria-hidden="true" /></span>

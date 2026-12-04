@@ -12,7 +12,7 @@ export default async function Page() {
   const [d, map] = await Promise.all([getSite(), rpc<SeatMap>("site_seat_map", { p_date: null }, false).catch(() => null)]);
   return (
     <>
-      <PageHero eyebrow="MASA REZERVASYONU" title={<>Masan <span className="band">seni beklesin.</span></>} lead="Günü ve geliş saatini seç, haritadan masanı işaretle. Ad ve telefon yeterli; ücret kasada, üyelerden ayrıca alınmaz." />
+      <PageHero eyebrow="Masa rezervasyonu" title={<>Masan <span className="band">seni beklesin.</span></>} lead="Günü ve geliş saatini seç, haritadan masanı işaretle. Ad ve telefon yeterli; ücret kasada, üyelerden ayrıca alınmaz." />
       <section className="py-14 sm:py-20">
         <Wrap>{map ? <Reservation initial={map} whatsapp={d.site.whatsapp} /> : <p className="text-muted">Rezervasyon sistemine şu an ulaşılamıyor. Lütfen biraz sonra tekrar dene.</p>}</Wrap>
       </section>

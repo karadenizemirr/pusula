@@ -1,197 +1,189 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BarChart3, BellRing, CalendarClock, ClipboardCheck, Clock, Coffee, CreditCard, GlassWater, Lock, MapPin, MessageCircle, Phone, QrCode, ShieldCheck, Smartphone, Sofa, Trophy, UtensilsCrossed, VolumeX } from "lucide-react";
+import { BarChart3, BellRing, CalendarClock, Clock, CreditCard, GlassWater, MapPin, MessageCircle, Phone, QrCode, ShieldCheck, Smartphone, Trophy, UtensilsCrossed, VolumeX } from "lucide-react";
 import { getSite } from "@/lib/data";
 import { fmt, hm, telLink, tl, waLink } from "@/lib/format";
-import { Hero } from "@/components/hero";
-import { Marquee } from "@/components/marquee";
-import { Spaces } from "@/components/spaces";
-import { Pricing } from "@/components/pricing";
+import { CountUp, Hero, MiniSeats, PriceSwitch, ScrollWords, SpaceCarousel } from "@/components/home";
 import { Faq } from "@/components/faq";
 import { Gallery } from "@/components/gallery";
 import { LeadForm } from "@/components/lead-form";
 import { EventCard } from "@/components/event-card";
 import { Item, Reveal, Stagger } from "@/components/reveal";
-import { Btn, SectionHead, Wrap } from "@/components/ui";
+import { Btn, More, SectionHead, Wrap } from "@/components/ui";
 
 export const revalidate = 300;
-
-const FALLBACK_GALLERY = [
-  { url: "/img/giris.webp", alt: "Girişten kahve barına bakış" },
-  { url: "/img/odak.webp", alt: "Odak Salonu" },
-  { url: "/img/meydan.webp", alt: "Meydan: yuvarlak masalar ve duvar tezgâhı" },
-  { url: "/img/bar.webp", alt: "Kahve barı" },
-  { url: "/img/odak-2.webp", alt: "Odak Salonu, arka taraftan" },
-];
 
 export default async function Home() {
   const d = await getSite();
   const s = d.site;
   const cap = d.capacity ?? { odak: 25, meydan: 14 };
-  const extras = d.packages.filter((p) => p.kind === "locker");
+  const locker = d.packages.find((p) => p.kind === "locker");
   const photocopy = d.menu.find((m) => m.category === "fotokopi");
   const club = d.packages.filter((p) => ["club", "combo"].includes(p.kind));
-  const gallery = d.gallery.length ? d.gallery : FALLBACK_GALLERY;
   const interests = [...d.packages.filter((p) => ["single_entry", "membership"].includes(p.kind)).map((p) => p.name), ...(club.length ? ["Deneme kulübü"] : []), "Henüz karar vermedim"];
+  const closing = s.hours_weekday.split(/[–-]/)[1]?.trim() || "00.00";
 
   return (
     <>
-      <Hero title={s.hero_title} sub={s.hero_sub} whatsapp={s.whatsapp} opening={s.opening_date} odak={cap.odak} />
-      <Marquee />
+      <Hero title={s.hero_title} sub={s.hero_sub} opening={s.opening_date} odak={cap.odak} />
 
-      {/* NEDEN */}
-      <section id="neden" className="py-24 sm:py-28">
+      {/* MANİFESTO */}
+      <section className="py-28 sm:py-40">
+        <Wrap><ScrollWords text="Evde dikkat dağılır. Kafede gürültü çok. Pusula ikisinin arasında: *ciddi *bir *çalışma *yeri, ama soğuk değil." /></Wrap>
+      </section>
+
+      {/* BENTO */}
+      <section id="neden" className="pb-28 sm:pb-36">
         <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead eyebrow="NEDEN PUSULA" title={<>Odaklan. <span className="band">İlerle.</span></>} lead="Evde dikkat dağılır, kafede gürültü çok. Pusula ikisinin arasında: ciddi bir çalışma yeri, ama soğuk değil." /></Reveal>
-          <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [VolumeX, "Gerçek sessizlik", "Odak Salonu'nda konuşma yok, telefon sessizde. Görüşme dışarıda yapılır."],
-              [BarChart3, "Düzen ve takip", "Girişte ve çıkışta QR okutursun; bugün kaç saat çalıştığını görürsün."],
-              [ClipboardCheck, "Deneme kulübü", "Gerçek sınav saatinde, gözetmenli salonda deneme ve analiz karnesi."],
-              [Coffee, "Kahve barı", "Her girişte bir çay ya da filtre kahve bizden. Fotokopi aynı tezgâhta."],
-            ].map(([I, t, x]) => {
-              const Icon = I as typeof VolumeX;
-              return (
-                <Item key={t as string} className="h-full">
-                  <article className="group flex h-full flex-col gap-4 rounded-3xl bg-paper p-7 transition-colors duration-300 hover:bg-night hover:text-white">
-                    <span className="flex size-[52px] items-center justify-center rounded-2xl bg-white text-brand transition-all duration-300 group-hover:rotate-[-8deg] group-hover:bg-accent group-hover:text-night"><Icon size={26} aria-hidden="true" /></span>
-                    <h3 className="text-[19px] font-bold">{t as string}</h3>
-                    <p className="text-[15.5px] leading-relaxed text-muted transition-colors group-hover:text-white/70">{x as string}</p>
-                  </article>
-                </Item>
-              );
-            })}
+          <Reveal><SectionHead eyebrow="Neden Pusula" title="Odaklanmak için her şey." /></Reveal>
+          <Stagger className="grid gap-5 md:auto-rows-[minmax(380px,auto)] md:grid-cols-3">
+            <Item className="relative min-h-[360px] overflow-hidden rounded-[28px] bg-night text-white md:col-span-2">
+              <Image src="/img/odak-2.webp" alt="" fill sizes="(max-width: 768px) 100vw, 740px" className="object-cover opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/10 to-transparent" />
+              <div className="relative flex flex-col gap-2 p-8 sm:p-10">
+                <span className="text-[15px] font-semibold text-white/70">Odak Salonu</span>
+                <h3 className="display max-w-[440px] text-[32px] leading-[1.08] sm:text-[40px]">Gerçek sessizlik.</h3>
+                <p className="max-w-[400px] text-[17px] leading-snug text-white/75">Konuşma yok, telefon sessizde. Görüşmeler dışarıda.</p>
+              </div>
+            </Item>
+            <Item className="flex flex-col justify-between gap-8 rounded-[28px] bg-paper p-8 sm:p-10">
+              <div className="flex flex-col gap-2">
+                <span className="text-[15px] font-semibold text-subtle">QR ile giriş-çıkış</span>
+                <h3 className="display text-[28px] leading-[1.1]">Her dakikan sayılır.</h3>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="display grad whitespace-nowrap text-[44px] leading-none sm:text-[40px] lg:text-[48px]"><CountUp minutes={252} /></span>
+                <span className="text-[15px] text-muted">bugün çalıştın. Haftanı da görürsün.</span>
+              </div>
+            </Item>
+            <Item className="relative flex flex-col justify-between gap-8 rounded-[28px] bg-paper p-8 sm:p-10">
+              <div className="flex flex-col gap-2">
+                <span className="text-[15px] font-semibold text-subtle">Masa rezervasyonu</span>
+                <h3 className="display text-[28px] leading-[1.1]">Masan seni bekler.</h3>
+              </div>
+              <MiniSeats />
+              <More href="/rezervasyon" className="relative z-20">Masanı seç</More>
+            </Item>
+            <Item className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-[28px] bg-night p-8 text-white sm:p-10">
+              <div className="flex flex-col gap-2">
+                <span className="text-[15px] font-semibold text-white/60">Deneme Kulübü</span>
+                <h3 className="display text-[28px] leading-[1.1]">Sınavdan önce, sınavı yaşa.</h3>
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="display grad-warm text-[64px] leading-none">{s.deneme?.tyt || "10.15"}</span>
+                <span className="text-[15px] text-white/65">Gerçek sınav saatinde, gözetmenli salonda.</span>
+              </div>
+              <More href="/deneme-kulubu" light className="relative z-20">Kulübü incele</More>
+            </Item>
+            <Item className="relative min-h-[360px] overflow-hidden rounded-[28px] bg-night text-white">
+              <Image src="/img/bar.webp" alt="" fill sizes="(max-width: 768px) 100vw, 370px" className="object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-8 sm:p-10">
+                <h3 className="display text-[28px] leading-[1.1]">Kahve bizden.</h3>
+                <p className="text-[15px] text-white/75">Üyelere her gün bir çay ya da filtre kahve. {closing}&apos;a kadar açığız.</p>
+              </div>
+            </Item>
           </Stagger>
         </Wrap>
       </section>
 
       {/* ALANLAR */}
-      <section id="alanlar" className="bg-paper py-24 sm:py-28">
-        <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead eyebrow="ALANLAR" title="Her ruh hâline bir masa." lead="Sessiz salonda odaklan, Meydan'da arkadaşınla soru çöz, molada kahveni al." /></Reveal>
-          <Reveal><Spaces odak={cap.odak} meydan={cap.meydan} /></Reveal>
-        </Wrap>
+      <section id="alanlar" className="bg-white pb-28 sm:pb-36">
+        <Wrap className="mb-12"><Reveal><SectionHead eyebrow="Salon" title="Her ruh hâline bir masa." lead="Sessiz salonda odaklan, Meydan'da arkadaşınla soru çöz, molada kahveni al." /></Reveal></Wrap>
+        <SpaceCarousel odak={cap.odak} meydan={cap.meydan} />
       </section>
 
       {/* NASIL */}
-      <section className="py-24 sm:py-28">
-        <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead eyebrow="NASIL ÇALIŞIR" title="Üç adımda masandasın." /></Reveal>
-          <Stagger className="relative grid gap-5 md:grid-cols-3" gap={0.15}>
-            <div aria-hidden="true" className="absolute left-0 right-0 top-[54px] hidden h-[2px] bg-[repeating-linear-gradient(90deg,var(--color-line)_0_10px,transparent_10px_18px)] md:block" />
-            {[
-              [QrCode, "Paketini al", "Kasada ya da ön kayıtla. Üyeliğin QR kodla tanımlanır: kart ya da telefon."],
-              [Sofa, "QR'ını okut, masana geç", "Girişte okut, ikramını al. Odak ya da Meydan, yerini sen seç."],
-              [BarChart3, "Çıkışta tekrar okut", "Bugün kaç saat çalıştığın kaydedilir. Haftanı gör, hedefini büyüt."],
-            ].map(([I, t, x], i) => {
-              const Icon = I as typeof QrCode;
-              return (
-                <Item key={t as string}>
-                  <div className="relative flex h-full flex-col gap-4 rounded-3xl border-[1.5px] border-line bg-white p-8">
-                    <div className="flex items-center justify-between">
-                      <span className="display flex size-14 items-center justify-center rounded-full bg-brand text-[24px] text-white">{i + 1}</span>
-                      <Icon size={30} className="text-ink" aria-hidden="true" />
-                    </div>
-                    <h3 className="text-[20px] font-bold">{t as string}</h3>
-                    <p className="text-[15.5px] leading-relaxed text-muted">{x as string}</p>
-                  </div>
-                </Item>
-              );
-            })}
+      <section className="border-t border-line py-28 sm:py-36">
+        <Wrap className="flex flex-col gap-16">
+          <Reveal><SectionHead center title="Üç adımda masandasın." /></Reveal>
+          <Stagger className="grid gap-12 text-center md:grid-cols-3 md:gap-8" gap={0.12}>
+            {[["Paketini al.", "Kasada ya da ön kayıtla. Üyeliğin QR kodla tanımlanır: kart ya da telefon."], ["QR'ını okut.", "Girişte okut, ikramını al. Odak ya da Meydan, yerini sen seç ya da önceden ayır."], ["Çıkışta tekrar okut.", "Bugün kaç saat çalıştığın kaydedilir. Haftanı gör, hedefini büyüt."]].map(([t, x], i) => (
+              <Item key={t} className="flex flex-col items-center gap-3">
+                <span className="display grad text-[72px] leading-none">{i + 1}</span>
+                <h3 className="text-[21px] font-semibold tracking-[-0.02em]">{t}</h3>
+                <p className="max-w-[300px] text-[17px] leading-relaxed text-muted">{x}</p>
+              </Item>
+            ))}
           </Stagger>
         </Wrap>
       </section>
 
       {/* FİYATLAR */}
-      <section id="fiyatlar" className="relative overflow-hidden bg-paper py-24 sm:py-28">
+      <section id="fiyatlar" className="bg-paper py-28 sm:py-36">
         <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead eyebrow="FİYATLAR" title={<>Ne kadar gelirsen, <span className="band">o kadar ucuz.</span></>} lead="Tüm fiyatlara KDV dahil. Nakit, kart ve havale geçerli." /></Reveal>
-          <Pricing packages={d.packages} />
-          {(extras.length > 0 || photocopy) && (
-            <Reveal className="flex flex-wrap gap-3">
-              {extras.map((p) => <div key={p.code} className="flex min-w-[220px] flex-1 items-center gap-3.5 rounded-2xl bg-white p-5"><Lock size={22} className="text-brand" aria-hidden="true" /><span className="flex flex-col"><span className="text-[14px] text-muted">Kişisel dolap</span><strong className="text-[16px]">{tl(p.price)} / ay</strong></span></div>)}
-              {photocopy && <div className="flex min-w-[220px] flex-1 items-center gap-3.5 rounded-2xl bg-white p-5"><CreditCard size={22} className="text-brand" aria-hidden="true" /><span className="flex flex-col"><span className="text-[14px] text-muted">{photocopy.name}</span><strong className="text-[16px]">{tl(photocopy.price)}{photocopy.member_price != null ? ` · üyeye ${tl(photocopy.member_price)}` : ""}</strong></span></div>}
-              {s.show_menu && <Link href="/menu" className="group flex min-w-[220px] flex-1 items-center justify-between gap-3.5 rounded-2xl bg-night p-5 text-white"><span className="flex flex-col"><span className="text-[14px] text-white/70">Kahve barı ve kırtasiye</span><strong className="text-[16px]">Menünün tamamı</strong></span><ArrowRight className="text-accent transition-transform group-hover:translate-x-1" aria-hidden="true" /></Link>}
+          <Reveal><SectionHead center eyebrow="Fiyatlar" title="Ne kadar gelirsen, o kadar ucuz." lead="Tüm fiyatlara KDV dahil. Nakit, kart ve havale geçerli." /></Reveal>
+          <Reveal><PriceSwitch packages={d.packages} /></Reveal>
+          {(locker || photocopy || s.show_menu) && (
+            <Reveal className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] text-muted">
+              {locker && <span>Kişisel dolap <b className="font-semibold text-ink">{tl(locker.price)}</b> / ay</span>}
+              {photocopy && <span>{photocopy.name} <b className="font-semibold text-ink">{tl(photocopy.price)}</b>{photocopy.member_price != null ? ` · üyeye ${tl(photocopy.member_price)}` : ""}</span>}
+              {s.show_menu && <More href="/menu" className="text-[15px]">Menünün tamamı</More>}
             </Reveal>
           )}
         </Wrap>
       </section>
 
       {/* DENEME KULÜBÜ */}
-      <section id="deneme" className="grain overflow-hidden bg-night py-24 text-white sm:py-28">
-        <Wrap className="grid gap-14 lg:grid-cols-2">
-          <Reveal className="flex flex-col gap-7">
-            <SectionHead light eyebrow="DENEME KULÜBÜ" title="Deneme günü." lead="Gerçek sınav düzeninde, gözetmenli salonda deneme. YKS ve LGS adayları için; sezonluk kulübe yazıl ya da her denemeye tek tek gir." />
-            <div className="flex flex-col gap-5">
-              {[[Clock, "Gerçek sınav saati", "TYT pazar 10.15'te, LGS cumartesi 10.00'da."], [ShieldCheck, "Gözetmenli salon", "Telefonlar kutuda, ilk 75 dakika çıkış yok."], [BarChart3, "48 saatte karne", "Net, konu bazlı yanlışlar, Ardahan içi sıralama."]].map(([I, t, x]) => {
-                const Icon = I as typeof Clock;
-                return <div key={t as string} className="flex items-start gap-4"><span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-accent"><Icon size={22} aria-hidden="true" /></span><span className="flex flex-col gap-0.5"><strong className="text-[16.5px]">{t as string}</strong><span className="text-[15px] text-white/70">{x as string}</span></span></div>;
-              })}
-            </div>
-            <div><Btn href="/deneme-kulubu" kind="yellow" big arrow>Deneme Kulübü&apos;nü incele</Btn></div>
+      <section id="deneme" className="bg-night py-28 text-white sm:py-36">
+        <Wrap className="flex flex-col items-center gap-16">
+          <Reveal><SectionHead center light eyebrow="Deneme Kulübü" title={<>Deneme günü.<br /><span className="text-white/45">Gerçek sınavın provası.</span></>} lead="YKS ve LGS adayları için gözetmenli salonda deneme. Sezonluk kulübe yazıl ya da her denemeye tek tek gir." /></Reveal>
+          <Stagger className="grid w-full gap-10 text-center sm:grid-cols-3">
+            {[[s.deneme?.tyt || "10.15", "TYT pazar, LGS cumartesi " + (s.deneme?.lgs || "10.00")], ["75 dk", "Telefonlar kutuda, ilk 75 dakika çıkış yok"], ["48 sa", "İçinde net, konu analizi ve Ardahan sıralaması"]].map(([a, b]) => (
+              <Item key={a} className="flex flex-col items-center gap-2"><span className="display grad-warm text-[56px] leading-none sm:text-[64px]">{a}</span><span className="max-w-[260px] text-[16px] text-white/65">{b}</span></Item>
+            ))}
+          </Stagger>
+          <Reveal className="w-full max-w-[760px] border-t border-white/15">
+            {s.deneme?.single_price && <Row a="Tek deneme" b={tl(s.deneme.single_price)} c="Net sonucu ve Ardahan içi sıralama" />}
+            {club.map((p) => <Row key={p.code} a={p.name} b={tl(p.price)} c={p.blurb ?? (p.kind === "combo" ? "Yıllık giriş + sezonluk kulüp" : "Eylül–Haziran, analiz karnesi ve gelişim grafiği")} />)}
           </Reveal>
-          <Reveal delay={0.15} className="flex flex-col justify-center">
-            <div className="border-t border-white/10">
-              {s.deneme?.single_price && <Row a="Tek deneme" b={tl(s.deneme.single_price)} c="Net sonucu ve Ardahan içi sıralama" />}
-              {club.map((p, i) => <Row key={p.code} a={p.name} b={tl(p.price)} c={p.blurb ?? (p.kind === "combo" ? "Yıllık giriş + sezonluk kulüp" : "Eylül–Haziran, analiz karnesi ve gelişim grafiği")} hi={i === club.length - 1} />)}
-            </div>
-          </Reveal>
+          <Reveal className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4"><Btn href="/deneme-kulubu" kind="yellow" big>Deneme Kulübü</Btn><More href="/#onkayit" light>Yerini ayır</More></Reveal>
         </Wrap>
       </section>
 
       {/* ETKİNLİKLER */}
       {d.events.length > 0 && (
-        <section className="py-24 sm:py-28">
+        <section className="py-28 sm:py-36">
           <Wrap className="flex flex-col gap-12">
-            <Reveal className="flex flex-wrap items-end justify-between gap-6">
-              <SectionHead eyebrow="ETKİNLİKLER" title="Yakında Pusula'da." lead="Söyleşiler, kitap sohbetleri ve meydan okumalar. Kontenjan sınırlı; kaydını buradan yap." />
-              <Btn href="/etkinlikler" kind="ghost" arrow>Tümünü gör</Btn>
-            </Reveal>
-            <Stagger className="grid gap-5 lg:grid-cols-2">{d.events.slice(0, 4).map((e) => <Item key={e.id} className="h-full"><div className="h-full rounded-3xl border-[1.5px] border-line"><EventCard e={e} /></div></Item>)}</Stagger>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead eyebrow="Etkinlikler" title="Yakında Pusula'da." /><More href="/etkinlikler">Tümünü gör</More></Reveal>
+            <Stagger className="grid gap-5 lg:grid-cols-2">{d.events.slice(0, 4).map((e) => <Item key={e.id} className="h-full"><EventCard e={e} /></Item>)}</Stagger>
           </Wrap>
         </section>
       )}
 
-      {/* VELİLER */}
-      <section id="veliler" className="bg-paper py-24 sm:py-28">
-        <Wrap className="grid items-start gap-12 lg:grid-cols-[1fr_1.6fr]">
-          <Reveal className="flex flex-col gap-6 lg:sticky lg:top-28">
-            <SectionHead eyebrow="VELİLER İÇİN" title="Güvenli, düzenli, takip edilebilir." lead="Pusula bir eğitim kurumu değil, bir çalışma yeri. Ders anlatılmaz; çocuğunuz kendi çalışmasını sessiz ve denetimli bir ortamda yapar." />
-            <div><Btn href={waLink(s.whatsapp, "Merhaba, veli olarak bilgi almak istiyorum.")} external kind="dark" icon={<MessageCircle size={18} aria-hidden="true" />}>Veli olarak bilgi al</Btn></div>
-          </Reveal>
-          <Stagger className="grid gap-4 sm:grid-cols-2">
-            {[[QrCode, "Giriş ve çıkış kayıtlı", "Çocuğunuzun ne zaman geldiği ve çıktığı QR ile kaydedilir."], [BellRing, "22.00 sonrası veli onayı", "18 yaş altı üyeler gece 22.00'den sonra yalnızca veli onayıyla kalır."], [BarChart3, "Deneme sonuçları size de gelir", "Analiz karnesi 48 saat içinde öğrenciye ve veliye gönderilir."], [ShieldCheck, "Az veri, açık kurallar", "Ad, telefon ve sınav türü yeterli. Kimlik bilgisi kaydedilmez."]].map(([I, t, x]) => {
-              const Icon = I as typeof QrCode;
-              return <Item key={t as string} className="h-full"><div className="flex h-full flex-col gap-3 rounded-3xl bg-white p-7"><Icon size={28} className="text-brand" aria-hidden="true" /><h3 className="text-[18px] font-bold">{t as string}</h3><p className="text-[15px] leading-relaxed text-muted">{x as string}</p></div></Item>;
-            })}
-          </Stagger>
-        </Wrap>
-      </section>
-
-      {/* KURALLAR */}
-      <section className="py-24 sm:py-28">
-        <Wrap className="flex flex-col gap-12">
-          <Reveal><SectionHead eyebrow="KURALLAR" title="Herkes için sessiz bir gün." lead="Kurallar kayıtta imzalanan sözleşmede yazar ve salonda asılıdır." /></Reveal>
-          <Stagger className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-            {[[VolumeX, "Odak'ta tam sessizlik", "İlk uyarıda masaya kart bırakılır, ikincide Meydan'a davet edilirsin."], [Smartphone, "Telefon sessizde", "Görüşmeler salon dışında yapılır."], [GlassWater, "Odak'ta kapaklı içecek", "Meydan ve Mola'da içecek serbest."], [CalendarClock, "Boş masa 30 dakika", "Daha uzun boş kalan masadaki eşyalar rafa alınır. Yemek molası 60 dakika."], [UtensilsCrossed, "Dışarıdan yemek yok", "Su ve kendi termosun serbest."], [CreditCard, "Üyelik kişiye özel", "Başkasına kullandırılan üyelik ikinci seferde iptal edilir."]].map(([I, t, x]) => {
-              const Icon = I as typeof VolumeX;
-              return <Item key={t as string}><div className="flex items-start gap-4 border-t-[1.5px] border-line py-6"><Icon size={26} className="shrink-0 text-brand" aria-hidden="true" /><span className="flex flex-col gap-1.5"><strong className="text-[17px]">{t as string}</strong><span className="text-[15px] leading-relaxed text-muted">{x as string}</span></span></div></Item>;
-            })}
-          </Stagger>
+      {/* GÜVEN */}
+      <section id="veliler" className="py-28 sm:py-36">
+        <Wrap className="flex flex-col gap-14">
+          <Reveal><SectionHead center eyebrow="Veliler ve kurallar" title="Güvenli. Düzenli. Sessiz." lead="Pusula bir eğitim kurumu değil, bir çalışma yeri. Ders anlatılmaz; herkes kendi çalışmasını sessiz ve denetimli bir ortamda yapar." /></Reveal>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Reveal className="flex flex-col gap-8 rounded-[28px] bg-paper p-8 sm:p-10">
+              <h3 className="text-[24px] font-semibold tracking-[-0.02em]">Veliler için</h3>
+              <ul className="flex flex-col gap-6">
+                {[[QrCode, "Giriş ve çıkış kayıtlı", "Çocuğunuzun ne zaman geldiği ve çıktığı QR ile kaydedilir."], [BellRing, "22.00 sonrası veli onayı", "18 yaş altı üyeler 22.00'den sonra yalnızca veli onayıyla kalır."], [BarChart3, "Deneme sonuçları size de gelir", "Analiz karnesi 48 saat içinde öğrenciye ve veliye gönderilir."], [ShieldCheck, "Az veri, açık kurallar", "Ad, telefon ve sınav türü yeterli. Kimlik bilgisi kaydedilmez."]].map(([I, t, x]) => <Li key={t as string} I={I as typeof QrCode} t={t as string} x={x as string} />)}
+              </ul>
+              <div className="mt-auto"><More href={waLink(s.whatsapp, "Merhaba, veli olarak bilgi almak istiyorum.")} external>Veli olarak bilgi al</More></div>
+            </Reveal>
+            <Reveal delay={0.08} className="flex flex-col gap-8 rounded-[28px] bg-paper p-8 sm:p-10">
+              <h3 className="text-[24px] font-semibold tracking-[-0.02em]">Salon kuralları</h3>
+              <ul className="grid gap-6 sm:grid-cols-2">
+                {[[VolumeX, "Odak'ta tam sessizlik", "İkinci uyarıda Meydan'a davet edilirsin."], [Smartphone, "Telefon sessizde", "Görüşmeler salon dışında."], [GlassWater, "Odak'ta kapaklı içecek", "Meydan ve molada serbest."], [CalendarClock, "Boş masa 30 dakika", "Yemek molası 60 dakika."], [UtensilsCrossed, "Dışarıdan yemek yok", "Su ve termos serbest."], [CreditCard, "Üyelik kişiye özel", "Başkasına kullandırılamaz."]].map(([I, t, x]) => <Li key={t as string} I={I as typeof QrCode} t={t as string} x={x as string} />)}
+              </ul>
+            </Reveal>
+          </div>
         </Wrap>
       </section>
 
       {/* SIRALAMA */}
       {s.show_leaderboard && d.leaderboard.length > 0 && (
-        <section className="bg-brand py-24 text-white sm:py-28">
+        <section className="bg-paper py-28 sm:py-36">
           <Wrap className="grid items-center gap-12 lg:grid-cols-2">
-            <Reveal><SectionHead light eyebrow="BU HAFTA" title="Bugün kaç saat?" lead="Bu haftanın en çok çalışanları. Yalnızca sıralamada görünmeye izin veren üyeler; ad ve soyadın baş harfi." /></Reveal>
-            <Stagger className="flex flex-col gap-2.5">
+            <Reveal><SectionHead eyebrow="Bu hafta" title="Bugün kaç saat?" lead="Bu haftanın en çok çalışanları. Yalnızca izin veren üyeler; ad ve soyadın baş harfi." /></Reveal>
+            <Stagger className="flex flex-col gap-2">
               {d.leaderboard.map((l, i) => (
-                <Item key={l.name + i}><div className="flex items-center gap-4 rounded-2xl bg-white/10 px-5 py-4 backdrop-blur">
-                  <span className={`display flex size-11 items-center justify-center rounded-xl text-[18px] ${i === 0 ? "bg-accent text-night" : "bg-white/15"}`}>{i === 0 ? <Trophy size={20} aria-hidden="true" /> : i + 1}</span>
-                  <span className="flex-1 text-[17px] font-semibold">{l.name}{l.exam && <span className="ml-2 text-[13px] font-medium text-white/60">{l.exam}</span>}</span>
-                  <span className="display text-[17px]">{hm(l.minutes)}</span>
+                <Item key={l.name + i}><div className="flex items-center gap-4 rounded-2xl bg-white px-5 py-4">
+                  <span className={`flex size-10 items-center justify-center rounded-full text-[15px] font-semibold ${i === 0 ? "bg-brand text-white" : "bg-paper"}`}>{i === 0 ? <Trophy size={18} aria-hidden="true" /> : i + 1}</span>
+                  <span className="flex-1 text-[17px] font-medium">{l.name}{l.exam && <span className="ml-2 text-[13px] text-subtle">{l.exam}</span>}</span>
+                  <span className="tnum text-[17px] font-semibold">{hm(l.minutes)}</span>
                 </div></Item>
               ))}
             </Stagger>
@@ -199,26 +191,24 @@ export default async function Home() {
         </section>
       )}
 
-      {/* GALERİ */}
-      <section id="galeri" className="bg-paper py-24 sm:py-28">
-        <Wrap className="flex flex-col gap-10">
-          <Reveal><SectionHead eyebrow="MEKÂN" title="Pusula'ya bir bakış." /></Reveal>
-          <Gallery items={gallery} />
-          {!d.gallery.length && <p className="text-[14px] text-muted">Görseller 3D tasarım çalışmasıdır; açılışta gerçek fotoğraflarla değişecek.</p>}
-        </Wrap>
-      </section>
+      {/* GERÇEK FOTOĞRAFLAR (panelden eklenince) */}
+      {d.gallery.length > 0 && (
+        <section id="galeri" className="py-28 sm:py-36">
+          <Wrap className="flex flex-col gap-10"><Reveal><SectionHead eyebrow="Mekân" title="Pusula'ya bir bakış." /></Reveal><Gallery items={d.gallery} /></Wrap>
+        </section>
+      )}
 
       {/* DUYURULAR */}
       {d.posts.length > 0 && (
-        <section className="py-24 sm:py-28">
+        <section className="border-t border-line py-28 sm:py-36">
           <Wrap className="flex flex-col gap-12">
-            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead eyebrow="DUYURULAR" title="Pusula'dan haberler." /><Btn href="/duyurular" kind="ghost" arrow>Tümü</Btn></Reveal>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead eyebrow="Duyurular" title="Pusula'dan haberler." /><More href="/duyurular">Tümü</More></Reveal>
             <Stagger className="grid gap-5 md:grid-cols-3">
               {d.posts.slice(0, 3).map((p) => (
                 <Item key={p.slug} className="h-full">
-                  <Link href={`/duyurular/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border-[1.5px] border-line transition-colors hover:border-ink">
-                    <div className="relative aspect-[16/10] overflow-hidden bg-paper">{p.cover_url ? <Image src={p.cover_url} alt="" fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover transition-transform duration-700 group-hover:scale-105" /> : <div className="grain flex size-full items-center justify-center bg-brand"><span className="display text-[42px] text-white/90">P</span></div>}</div>
-                    <div className="flex flex-1 flex-col gap-2.5 p-6">{p.published_at && <span className="text-[13px] font-semibold text-brand">{fmt(p.published_at, { day: "numeric", month: "long", year: "numeric" })}</span>}<h3 className="text-[19px] font-bold leading-snug">{p.title}</h3>{p.excerpt && <p className="line-clamp-2 text-[15px] text-muted">{p.excerpt}</p>}</div>
+                  <Link href={`/duyurular/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-paper">
+                    <div className="relative aspect-[16/10] overflow-hidden">{p.cover_url ? <Image src={p.cover_url} alt="" fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <div className="flex size-full items-center justify-center bg-gradient-to-br from-brand to-violet"><span className="display text-[42px] text-white/90">P</span></div>}</div>
+                    <div className="flex flex-1 flex-col gap-2 p-7">{p.published_at && <span className="text-[13px] text-subtle">{fmt(p.published_at, { day: "numeric", month: "long", year: "numeric" })}</span>}<h3 className="text-[20px] font-semibold leading-snug tracking-[-0.02em]">{p.title}</h3>{p.excerpt && <p className="line-clamp-2 text-[15px] text-muted">{p.excerpt}</p>}</div>
                   </Link>
                 </Item>
               ))}
@@ -229,34 +219,30 @@ export default async function Home() {
 
       {/* SSS */}
       {d.faqs.length > 0 && (
-        <section id="sss" className="py-24 sm:py-28">
-          <Wrap className="grid gap-12 lg:grid-cols-[1fr_2fr]">
-            <Reveal className="flex flex-col gap-6"><SectionHead eyebrow="SSS" title="Aklına takılanlar." lead="Cevabı burada yoksa WhatsApp'tan yaz, hemen dönelim." /><div><Btn href={waLink(s.whatsapp)} external kind="ghost" icon={<MessageCircle size={18} aria-hidden="true" />}>WhatsApp&apos;tan sor</Btn></div></Reveal>
-            <Reveal delay={0.1}><Faq items={d.faqs} /></Reveal>
+        <section id="sss" className="border-t border-line py-28 sm:py-36">
+          <Wrap className="flex max-w-[860px] flex-col gap-12">
+            <Reveal><SectionHead center title="Sık sorulanlar." /></Reveal>
+            <Reveal><Faq items={d.faqs} /></Reveal>
+            <Reveal className="text-center"><More href={waLink(s.whatsapp)} external>Cevabı yok mu? WhatsApp&apos;tan sor</More></Reveal>
           </Wrap>
         </section>
       )}
 
-      {/* ÖN KAYIT + İLETİŞİM */}
-      <section id="onkayit" className="relative overflow-hidden bg-brand py-24 text-white sm:py-28">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-1/3 size-[420px] rounded-full bg-white/10 blur-3xl" />
-        <Wrap className="relative grid items-start gap-12 lg:grid-cols-[1fr_1.35fr]">
-          <Reveal className="flex flex-col gap-8" >
-            <div id="iletisim" className="flex flex-col gap-4">
-              <div className="flex items-center gap-2.5 text-[13px] font-bold tracking-[.16em] text-accent"><span aria-hidden="true" className="h-[2px] w-6 rounded-full bg-accent" />ÖN KAYIT</div>
-              <h2 className="display text-[38px] leading-[1.08] sm:text-[48px]">Yerini şimdiden <span className="band text-night">ayır.</span></h2>
-              {s.banner?.active && s.banner.text && <p className="max-w-[460px] text-[17px] leading-relaxed text-white/80">{s.banner.text}</p>}
-            </div>
-            <ul className="flex flex-col gap-5">
-              {s.phone && <Info icon={<Phone size={21} aria-hidden="true" />} t="Telefon" v={<a href={telLink(s.phone)} className="hover:underline">{s.phone}</a>} />}
-              <Info icon={<MapPin size={21} aria-hidden="true" />} t="Adres" v={s.address ? (s.map_url ? <a href={s.map_url} target="_blank" rel="noreferrer" className="hover:underline">{s.address}</a> : s.address) : "Ardahan merkez · adres çok yakında"} />
-              <Info icon={<Clock size={21} aria-hidden="true" />} t="Çalışma saatleri" v={<>Hafta içi {s.hours_weekday}<br />Hafta sonu {s.hours_weekend}</>} sub={s.hours_note} />
+      {/* ÖN KAYIT */}
+      <section id="onkayit" className="bg-paper py-28 sm:py-36">
+        <Wrap className="grid items-start gap-14 lg:grid-cols-[1fr_1.3fr]">
+          <Reveal className="flex flex-col gap-10 lg:sticky lg:top-24">
+            <div id="iletisim"><SectionHead eyebrow="Ön kayıt" title="Yerini şimdiden ayır." lead={s.banner?.active && s.banner.text ? s.banner.text : undefined} /></div>
+            <ul className="flex flex-col gap-6">
+              {s.phone && <Info icon={<Phone size={19} aria-hidden="true" />} t="Telefon" v={<a href={telLink(s.phone)} className="hover:underline">{s.phone}</a>} />}
+              <Info icon={<MessageCircle size={19} aria-hidden="true" />} t="WhatsApp" v={<a href={waLink(s.whatsapp)} target="_blank" rel="noreferrer" className="hover:underline">Mesaj gönder</a>} />
+              <Info icon={<MapPin size={19} aria-hidden="true" />} t="Adres" v={s.address ? (s.map_url ? <a href={s.map_url} target="_blank" rel="noreferrer" className="hover:underline">{s.address}</a> : s.address) : "Ardahan merkez · adres çok yakında"} />
+              <Info icon={<Clock size={19} aria-hidden="true" />} t="Çalışma saatleri" v={<>Hafta içi {s.hours_weekday} · Hafta sonu {s.hours_weekend}</>} sub={s.hours_note} />
             </ul>
-            {s.map_url && <a href={s.map_url} target="_blank" rel="noreferrer" className="group flex items-center justify-between rounded-2xl bg-white/10 p-5 font-semibold backdrop-blur transition-colors hover:bg-white/15">Haritada aç <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden="true" /></a>}
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal delay={0.08}>
             {s.form_open ? <LeadForm exams={s.exams} packages={interests} note={s.form_note} /> : (
-              <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-[28px] bg-white p-9 text-center text-ink"><h3 className="display text-[26px]">Ön kayıt şu an kapalı.</h3><p className="text-muted">Bilgi almak için WhatsApp&apos;tan yazabilirsin.</p><Btn href={waLink(s.whatsapp)} external>WhatsApp&apos;tan yaz</Btn></div>
+              <div className="flex min-h-[300px] flex-col items-center justify-center gap-4 rounded-[28px] bg-white p-9 text-center"><h3 className="display text-[28px]">Ön kayıt şu an kapalı.</h3><p className="text-muted">Bilgi almak için WhatsApp&apos;tan yazabilirsin.</p><Btn href={waLink(s.whatsapp)} external>WhatsApp&apos;tan yaz</Btn></div>
             )}
           </Reveal>
         </Wrap>
@@ -265,19 +251,22 @@ export default async function Home() {
   );
 }
 
-function Row({ a, b, c, hi }: { a: string; b: string; c: string; hi?: boolean }) {
+function Row({ a, b, c }: { a: string; b: string; c: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 border-b border-white/10 py-6">
-      <span className="flex max-w-[420px] flex-col gap-1"><strong className="text-[18px]">{a}</strong><span className="text-[14.5px] leading-relaxed text-white/65">{c}</span></span>
-      <span className={`display text-[28px] ${hi ? "text-accent" : ""}`}>{b}</span>
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-white/15 py-6">
+      <span className="flex max-w-[440px] flex-col gap-1"><strong className="text-[19px] font-semibold">{a}</strong><span className="text-[15px] text-white/55">{c}</span></span>
+      <span className="text-[24px] font-semibold tracking-[-0.02em]">{b}</span>
     </div>
   );
+}
+function Li({ I, t, x }: { I: typeof QrCode; t: string; x: string }) {
+  return <li className="flex items-start gap-4"><I size={22} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" /><span className="flex flex-col gap-0.5"><strong className="text-[17px] font-semibold">{t}</strong><span className="text-[15px] leading-relaxed text-muted">{x}</span></span></li>;
 }
 function Info({ icon, t, v, sub }: { icon: React.ReactNode; t: string; v: React.ReactNode; sub?: string }) {
   return (
     <li className="flex items-start gap-4">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/15">{icon}</span>
-      <span className="flex flex-col gap-0.5"><span className="text-[13.5px] text-white/70">{t}</span><strong className="text-[17px] leading-snug">{v}</strong>{sub && <span className="text-[13.5px] text-white/65">{sub}</span>}</span>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-brand">{icon}</span>
+      <span className="flex flex-col gap-0.5"><span className="text-[13px] text-subtle">{t}</span><strong className="text-[17px] font-medium leading-snug">{v}</strong>{sub && <span className="text-[13px] text-subtle">{sub}</span>}</span>
     </li>
   );
 }

@@ -17,7 +17,7 @@ export default async function Menu() {
   const hasMember = d.menu.some((m) => m.member_price != null);
   return (
     <>
-      <PageHero dark eyebrow="MENÜ" title={<>Mola <span className="text-accent">burada</span> verilir.</>} lead="Her girişte bir çay ya da filtre kahve bizden. Fiyatlara KDV dahil." />
+      <PageHero eyebrow="Menü" title={<>Mola <span className="grad">burada</span> verilir.</>} lead="Her girişte bir çay ya da filtre kahve bizden. Fiyatlara KDV dahil." />
       <section className="py-20">
         <Wrap className="grid gap-x-14 gap-y-12 md:grid-cols-2">
           {groups.map((g, gi) => (
@@ -27,7 +27,7 @@ export default async function Menu() {
                 {g.items.map((m) => (
                   <li key={m.name} className="flex items-baseline gap-3 border-b border-line py-3.5 text-[16px]">
                     <span className="font-medium">{m.name}</span>
-                    <span aria-hidden="true" className="flex-1 translate-y-[-4px] border-b-2 border-dotted border-line" />
+                    <span aria-hidden="true" className="flex-1" />
                     <span className="tnum whitespace-nowrap font-semibold">{tl(m.price)}{m.unit !== "adet" && <span className="font-normal text-muted"> / {m.unit}</span>}</span>
                     {hasMember && <span className="tnum w-[76px] whitespace-nowrap text-right text-[14px] font-semibold text-brand">{m.member_price != null ? tl(m.member_price) : ""}</span>}
                   </li>
