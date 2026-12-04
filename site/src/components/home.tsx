@@ -210,7 +210,7 @@ export function PriceSwitch({ packages }: { packages: Pkg[] }) {
           ))}
         </div>
       )}
-      <p className="-mt-4 max-w-[620px] text-center text-[15px] text-muted">{cur.k === "uyelik" ? "Her gün geliyorsan aylık, sınav yılındaysan yıllık en ekonomik seçenek. Sabahları çalışanlara sabah üyeliği." : "Önce bir gün dene. Haftada 2–3 gün geliyorsan 10'lu kart girişi 180 ₺'ye düşürür."}</p>
+      <p className="-mt-4 max-w-[620px] text-center text-[15px] text-muted">{cur.k === "uyelik" ? "Her gün geliyorsan aylık, sınav yılındaysan yıllık en ekonomik seçenek. Aylık pakette ilk ay 4.000 ₺." : "Önce bir gün dene, açılış ayında tek giriş ücretsiz. Haftada 2–3 gün geliyorsan 10'lu kart girişi 180 ₺'ye düşürür."}</p>
       <AnimatePresence mode="wait">
         <motion.div key={cur.k} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease }}
           className={`grid w-full gap-5 ${cur.items.length >= 3 ? "md:grid-cols-3" : "mx-auto max-w-[760px] md:grid-cols-2"}`}>
