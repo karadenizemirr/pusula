@@ -32,7 +32,7 @@ function useFocus(on: boolean, box: React.RefObject<HTMLDivElement | null>) {
     if (!on) return;
     const prev = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => {
-      const el = box.current?.querySelector<HTMLElement>("[data-autofocus], input:not([type=hidden]):not([disabled]), select, textarea, button:not([data-close])");
+      const el = box.current?.querySelector<HTMLElement>("[data-autofocus]") ?? box.current?.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), select, textarea, button:not([data-close])");
       (el ?? box.current)?.focus();
     }, 40);
     return () => { clearTimeout(t); prev?.focus?.(); };
@@ -162,4 +162,38 @@ export function Choice<T extends string>({ value, onChange, items, name, cols = 
 
 export function Kbd({ children }: { children: React.ReactNode }) {
   return <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-line bg-white px-1 font-sans text-[11px] font-semibold text-subtle shadow-[0_1px_0_var(--color-line)]">{children}</kbd>;
+}
+
+/** Açma-kapama anahtarı; formla birlikte "on" gönderir */
+export function Switch({ name, checked, onChange, defaultChecked, label, sub }: {
+  name?: string; checked?: boolean; onChange?: (v: boolean) => void; defaultChecked?: boolean; label: React.ReactNode; sub?: React.ReactNode;
+}) {
+  const [inner, setInner] = useState(defaultChecked ?? false);
+  const on = checked ?? inner;
+  const flip = () => { const v = !on; if (checked === undefined) setInner(v); onChange?.(v); };
+  return (
+    <div className="flex items-start justify-between gap-4 py-1">
+      <span className="flex flex-col gap-0.5"><span className="text-[14px] font-semibold">{label}</span>{sub && <span className="text-[12.5px] text-subtle">{sub}</span>}</span>
+      {name && on && <input type="hidden" name={name} value="on" />}
+      <button type="button" role="switch" aria-checked={on} onClick={flip}
+        className={cx("relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors", on ? "bg-brand" : "bg-[#D9D7D0]")}>
+        <span className={cx("absolute left-0 top-0.5 size-6 rounded-full bg-white shadow transition-transform", on ? "translate-x-[22px]" : "translate-x-0.5")} />
+        <span className="sr-only">{typeof label === "string" ? label : ""}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Sayı girişi: eksi-artı düğmeleriyle, dokunmatikte rahat */
+export function Stepper({ name, value, onChange, min = 0, max = 999, suffix }: { name: string; value: number; onChange: (v: number) => void; min?: number; max?: number; suffix?: string }) {
+  const set = (v: number) => onChange(Math.max(min, Math.min(max, v)));
+  const b = "flex size-10 items-center justify-center rounded-lg text-[18px] font-semibold text-muted hover:bg-soft disabled:opacity-30";
+  return (
+    <div className="flex h-11 items-center rounded-xl border border-line bg-white px-0.5">
+      <button type="button" className={b} onClick={() => set(value - 1)} disabled={value <= min} aria-label="Azalt">−</button>
+      <input name={name} inputMode="numeric" value={value} onChange={(e) => set(Number(e.target.value.replace(/\D/g, "") || 0))} className="tnum w-full min-w-0 bg-transparent text-center text-[15px] font-semibold outline-none" />
+      {suffix && <span className="pr-1 text-[13px] text-subtle">{suffix}</span>}
+      <button type="button" className={b} onClick={() => set(value + 1)} disabled={value >= max} aria-label="Artır">+</button>
+    </div>
+  );
 }

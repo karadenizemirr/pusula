@@ -55,7 +55,7 @@ export function QuickProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setLayer((l) => (l?.k === "palette" ? null : { k: "palette" })); return; }
-      if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || layer) return;
+      if (typing(e) || e.metaKey || e.ctrlKey || e.altKey || layer || document.querySelector("[role=dialog]")) return;
       if (e.key === "/") { e.preventDefault(); setLayer({ k: "palette" }); }
       else if (e.key === "+") { e.preventDefault(); setLayer({ k: "actions" }); }
       else if (e.key.toLowerCase() === "y") { e.preventDefault(); setLayer({ k: "new" }); }

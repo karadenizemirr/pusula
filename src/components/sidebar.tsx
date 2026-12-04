@@ -58,7 +58,7 @@ function Frame({ name, role, occ, onShift, clockAction, children }: { name: stri
   const nav = (
     <nav aria-label="Ana menü" className="flex h-full flex-col gap-4 px-3 pb-3 pt-5">
       <div className="flex items-center justify-between px-2">
-        <Image src="/logo-beyaz.svg" alt="Pusula" width={112} height={26} priority />
+        <Image src="/logo-beyaz.svg" alt="Pusula" width={112} height={26} priority style={{ height: "auto" }} />
         <button className="flex size-10 items-center justify-center rounded-lg text-[#B9BCC8] hover:bg-white/10 lg:hidden" onClick={() => setOpen(false)} aria-label="Menüyü kapat"><X size={20} /></button>
       </div>
       <SideQuick />

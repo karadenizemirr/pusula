@@ -67,3 +67,25 @@ export async function movePackage(f: FormData) {
   await Promise.all(data.map((x, k) => supabase.from("packages").update({ sort: k + 1 }).eq("id", x.id)));
   done();
 }
+
+/** Kartlardaki "Satışta" anahtarı */
+export async function togglePackage(id: string, on: boolean) {
+  if (!(await isAdmin())) return { error: "Paketleri yalnızca yönetici değiştirebilir." };
+  const supabase = await createClient();
+  const { data } = await supabase.from("packages").update({ on_sale: on }).eq("id", id).select("id");
+  if (!data?.length) return { error: "Kaydedilemedi." };
+  done(); return { ok: on ? "Paket satışa açıldı." : "Paket satıştan kaldırıldı." };
+}
+
+/** Pencereden silme: satışı olan paket silinmez, satıştan ve siteden kaldırılır */
+export async function removePackage(id: string) {
+  if (!(await isAdmin())) return { error: "Paketleri yalnızca yönetici silebilir." };
+  const supabase = await createClient();
+  const { data: p } = await supabase.from("packages").select("code").eq("id", id).single();
+  if (!p) return { error: "Paket bulunamadı." };
+  if (SYSTEM_CODES.includes(p.code)) return { error: "Sistem paketi silinemez." };
+  const { count } = await supabase.from("memberships").select("id", { count: "exact", head: true }).eq("package_id", id);
+  if (count) await supabase.from("packages").update({ on_sale: false, web_visible: false }).eq("id", id);
+  else await supabase.from("packages").delete().eq("id", id);
+  done(); return { ok: count ? "Satış geçmişi olduğu için silinmedi; satıştan ve siteden kaldırıldı." : "Paket silindi." };
+}
