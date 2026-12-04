@@ -31,19 +31,19 @@ export function Header({ site }: { site?: Site }) {
   const isOn = (href: string) => !href.includes("#") && path.startsWith(href);
   return (
     <>
-      <header className={`sticky top-0 z-40 text-ink backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-300 ${open ? "bg-white" : "bg-white/80"} ${scrolled || open ? "shadow-[0_1px_0_var(--color-line)]" : ""}`}>
-        <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-6 px-5 sm:px-8">
+      <header className={`sticky top-0 z-40 text-ink transition-[background-color,box-shadow] duration-300 ${open ? "bg-white" : scrolled ? "bg-white/80 shadow-[0_1px_0_var(--color-line)] backdrop-blur-xl backdrop-saturate-150" : path === "/" ? "bg-transparent" : "bg-white/80 backdrop-blur-xl backdrop-saturate-150"}`}>
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-6 px-5 sm:h-[76px] sm:px-6">
           <Link href="/" aria-label="Pusula ana sayfa" className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="Pusula" width={100} height={18} className="h-[18px] w-auto" />
+            <img src="/logo.svg" alt="Pusula" width={124} height={22} className="h-[19px] w-auto sm:h-[22px]" />
           </Link>
-          <nav aria-label="Ana menü" className="hidden items-center gap-8 md:flex">
+          <nav aria-label="Ana menü" className="hidden items-center gap-1 rounded-full border border-line/70 bg-white/60 p-1 backdrop-blur md:flex">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined} className={`text-[14px] transition-colors ${isOn(n.href) ? "font-medium text-ink" : "text-muted hover:text-ink"}`}>{n.label}</Link>
+              <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined} className={`rounded-full px-3.5 py-2 text-[14.5px] transition-colors lg:px-4 ${isOn(n.href) ? "bg-ink font-medium text-white" : "text-muted hover:bg-paper hover:text-ink"}`}>{n.label}</Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/#onkayit" className="hidden rounded-full bg-brand px-4 py-[7px] text-[13.5px] font-semibold text-white transition-colors hover:bg-brand-dark sm:inline-flex">Ön kayıt</Link>
+            <Link href="/#onkayit" className="hidden rounded-full bg-brand px-5 py-2.5 text-[14.5px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(47,91,255,0.6)] transition-colors hover:bg-brand-dark sm:inline-flex">Ön kayıt</Link>
             <button onClick={() => setOpen((o) => !o)} aria-label={open ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={open} className="-mr-2 flex size-11 items-center justify-center md:hidden">
               <span className="relative block h-3 w-[18px]">
                 <motion.span animate={open ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }} transition={{ duration: 0.3, ease }} className="absolute left-0 top-0 h-[1.5px] w-full rounded bg-ink" />
@@ -54,7 +54,7 @@ export function Header({ site }: { site?: Site }) {
         </div>
         <AnimatePresence>
           {open && (
-            <motion.div initial={{ height: 0 }} animate={{ height: "calc(100dvh - 56px)" }} exit={{ height: 0 }} transition={{ duration: 0.45, ease }} className="overflow-hidden bg-white md:hidden" role="dialog" aria-modal="true" aria-label="Menü">
+            <motion.div initial={{ height: 0 }} animate={{ height: "calc(100dvh - 64px)" }} exit={{ height: 0 }} transition={{ duration: 0.45, ease }} className="overflow-hidden bg-white md:hidden" role="dialog" aria-modal="true" aria-label="Menü">
               <nav className="flex flex-col px-8 pb-10 pt-4">
                 {NAV.map((n, i) => (
                   <motion.div key={n.href} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.035, duration: 0.35 }}>

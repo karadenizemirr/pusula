@@ -11,7 +11,7 @@ import { PostCard } from "./post-card";
 export function ReadProgress() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
-  return <motion.div aria-hidden="true" style={{ scaleX: x }} className="fixed inset-x-0 top-14 z-40 h-[3px] origin-left bg-accent" />;
+  return <motion.div aria-hidden="true" style={{ scaleX: x }} className="fixed inset-x-0 top-16 z-40 sm:top-[76px] h-[3px] origin-left bg-accent" />;
 }
 
 /* Görüntülenmeyi oturum başına bir kez say */

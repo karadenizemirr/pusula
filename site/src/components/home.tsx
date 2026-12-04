@@ -51,7 +51,7 @@ export function Hero({ title, sub, opening, facts, banner }: HeroP) {
   const short = sub.split(/(?<=\.)\s/)[0];
   const up = (d: number, y = 16) => ({ initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease, delay: d } });
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFFFFF_0%,#FBFAF7_35%,#F7F5F0_70%,#FFFFFF_100%)]">
+    <section className="relative -mt-16 overflow-hidden pt-16 sm:-mt-[76px] sm:pt-[76px] bg-[linear-gradient(180deg,#FFFFFF_0%,#FBFAF7_35%,#F7F5F0_70%,#FFFFFF_100%)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -left-40 -top-40 size-[560px] rounded-full bg-accent/25 blur-[130px]" />
         <div className="absolute -right-48 top-24 size-[600px] rounded-full bg-brand/[0.10] blur-[140px]" />
