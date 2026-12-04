@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Coffee } from "lucide-react";
 import type { Pkg } from "@/lib/data";
 import { tl } from "@/lib/format";
 import { Btn, More } from "./ui";
@@ -19,39 +19,48 @@ function useCountdown(target: string | null) {
   return { d: Math.floor(diff / 864e5), h: Math.floor(diff / 36e5) % 24, m: Math.floor(diff / 6e4) % 60 };
 }
 
-const SLIDES = [
-  { k: "giris", img: "/img/giris.webp", alt: "Pusula girişi: kahve barı, sarı sarkıt lambalar ve Pusula tabelası", cap: "Giriş ve kahve barı" },
-  { k: "odak", img: "/img/odak.webp", alt: "Odak Salonu: bölmeli bireysel masalar ve masa lambaları", cap: "Odak Salonu" },
-  { k: "meydan", img: "/img/meydan.webp", alt: "Meydan: yuvarlak masalar ve bar tabureleri", cap: "Meydan" },
-  { k: "bar", img: "/img/bar.webp", alt: "Kahve barı: filtre kahve, çay ve vitrin", cap: "Kahve barı" },
-];
-const DUR = 6000;
 export type Fact = { v: string; l: string };
 export type HeroBanner = { label: string; text: string; link: string; link_text: string } | null;
 type HeroP = { title: string; sub: string; opening: string | null; facts: Fact[]; banner: HeroBanner };
 const splitTitle = (t: string) => { const w = t.trim().split(/\s+/); return [w[0], w.slice(1).join(" ")]; };
-function useSlides() {
-  const [i, setI] = useState(0); const [paused, setPaused] = useState(false);
-  useEffect(() => { if (paused) return; const t = setTimeout(() => setI((x) => (x + 1) % SLIDES.length), DUR); return () => clearTimeout(t); }, [i, paused]);
-  return { i, setI, paused, setPaused };
-}
 const cap1 = (x: string) => x.charAt(0).toLocaleUpperCase("tr") + x.slice(1).toLocaleLowerCase("tr");
 
-/* Hero — Apple ürün sayfası gibi: üstte kısa söz, altta geniş ve yaşayan bir salon görseli, en altta bir bakışta dört bilgi */
+/* Hero — beyaz buzlu header altında sıcak zemin, ortalı söz; altında salon kolajı ve üstünde uygulamadan küçük kartlar */
+function Float({ children, className = "", d = 0, y = 6 }: { children: React.ReactNode; className?: string; d?: number; y?: number }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, ease, delay: d }} className={`absolute z-10 ${className}`}>
+      <motion.div animate={{ y: [0, -y, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: d }}>{children}</motion.div>
+    </motion.div>
+  );
+}
+function Tile({ src, alt, className = "", priority, zoom }: { src: string; alt: string; className?: string; priority?: boolean; zoom?: boolean }) {
+  return (
+    <div className={`overflow-hidden rounded-[22px] bg-paper sm:rounded-[28px] ${className}`}>
+      <motion.div className="absolute inset-0" initial={{ scale: zoom ? 1.12 : 1.04 }} animate={{ scale: 1 }} transition={{ duration: zoom ? 9 : 2, ease: "easeOut" }}>
+        <Image src={src} alt={alt} fill priority={priority} sizes="(max-width: 640px) 100vw, 760px" className="object-cover" />
+      </motion.div>
+    </div>
+  );
+}
 export function Hero({ title, sub, opening, facts, banner }: HeroP) {
-  const { i, setI, paused, setPaused } = useSlides(); const [a, b] = splitTitle(title);
+  const [a, b] = splitTitle(title);
   const cd = useCountdown(opening);
-  const img = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: img, offset: ["start end", "start 0.15"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], [32, 20]);
+  const stage = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: stage, offset: ["start end", "start 0.2"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.96, 1]);
   const short = sub.split(/(?<=\.)\s/)[0];
   const up = (d: number, y = 16) => ({ initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, ease, delay: d } });
   return (
-    <section className="overflow-hidden bg-white">
-      <div className="mx-auto flex max-w-[980px] flex-col items-center gap-5 px-5 pb-10 pt-10 text-center sm:px-8 sm:pb-14 sm:pt-16">
+    <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFFFFF_0%,#FBFAF7_35%,#F7F5F0_70%,#FFFFFF_100%)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="absolute -left-40 -top-40 size-[560px] rounded-full bg-accent/25 blur-[130px]" />
+        <div className="absolute -right-48 top-24 size-[600px] rounded-full bg-brand/[0.10] blur-[140px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(#17181C14_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,#000_0%,transparent_55%)]" />
+      </div>
+
+      <div className="relative mx-auto flex max-w-[980px] flex-col items-center gap-5 px-5 pb-12 pt-12 text-center sm:px-8 sm:pb-16 sm:pt-20">
         {banner ? (
-          <motion.a {...up(0, 8)} href={banner.link || "#onkayit"} className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pl-2 pr-3.5 text-[13px] shadow-[0_1px_2px_rgba(23,24,28,0.05)] transition-colors hover:border-[#CFCAC0] sm:text-[14px]">
+          <motion.a {...up(0, 8)} href={banner.link || "#onkayit"} className="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-white/80 py-1.5 pl-2 pr-3.5 text-[13px] shadow-[0_1px_2px_rgba(23,24,28,0.05)] backdrop-blur transition-colors hover:border-[#CFCAC0] sm:text-[14px]">
             <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-2.5 py-0.5 text-[12px] font-semibold text-white"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" /><span className="relative inline-flex size-1.5 rounded-full bg-accent" /></span>{cap1(banner.label || "Yeni")}</span>
             <span className="hidden truncate text-muted sm:inline">{banner.text}</span>
             <span className="whitespace-nowrap text-brand sm:hidden">{banner.link_text || "İncele"} ›</span>
@@ -73,43 +82,46 @@ export function Hero({ title, sub, opening, facts, banner }: HeroP) {
         {cd && <p className="tnum text-[14px] text-subtle">Açılışa {cd.d} gün {cd.h} saat {cd.m} dakika</p>}
       </div>
 
-      <div className="mx-auto max-w-[1320px] px-3 sm:px-6">
-        <motion.div ref={img} style={{ scale, borderRadius: radius }}
-          initial={{ opacity: 0, y: 40, clipPath: "inset(6% 4% 0% 4% round 32px)" }} animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 32px)" }} transition={{ duration: 1.3, ease, delay: 0.3 }}
-          onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-          className="relative aspect-[4/5] overflow-hidden bg-paper sm:aspect-[16/9] lg:aspect-[2/1]">
-          <AnimatePresence initial={false}>
-            <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.4, ease }}>
-              <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: DUR / 1000 + 1.4, ease: "linear" }}>
-                <Image src={SLIDES[i].img} alt={SLIDES[i].alt} fill priority={i === 0} sizes="(max-width: 1320px) 100vw, 1320px" className="object-cover" />
-              </motion.div>
-            </motion.div>
-          </AnimatePresence>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-black/55 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-5 text-white sm:flex-row sm:items-end sm:justify-between sm:p-8">
-            <AnimatePresence mode="wait">
-              <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.5, ease }} className="text-[15px] font-semibold sm:text-[17px]">
-                {SLIDES[i].cap}<span className="ml-2 font-normal text-white/65">· görselleştirme</span>
-              </motion.p>
-            </AnimatePresence>
-            <div className="flex items-center gap-2 self-start rounded-full bg-white/15 p-2 backdrop-blur-md sm:self-auto" role="tablist" aria-label="Salon görselleri">
-              {SLIDES.map((x, k) => (
-                <button key={x.k} role="tab" aria-selected={k === i} aria-label={x.cap} onClick={() => setI(k)} className={`relative h-1.5 overflow-hidden rounded-full bg-white/35 transition-[width] duration-500 ${k === i ? "w-9" : "w-1.5 hover:bg-white/60"}`}>
-                  {k === i && <motion.span key={`${i}-${paused}`} className="absolute inset-y-0 left-0 rounded-full bg-white" initial={{ width: paused ? "100%" : "0%" }} animate={{ width: "100%" }} transition={{ duration: paused ? 0 : DUR / 1000, ease: "linear" }} />}
-                </button>
-              ))}
-            </div>
+      <motion.div ref={stage} style={{ scale }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.3 }} className="relative mx-auto max-w-[1240px] px-3 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[600px] lg:grid-cols-[1.75fr_1fr] lg:grid-rows-2">
+          <div className="relative col-span-2 aspect-[4/3.4] sm:aspect-[16/9] lg:col-span-1 lg:row-span-2 lg:aspect-auto">
+            <Tile src="/img/giris.webp" alt="Pusula girişi: kahve barı, sarı sarkıt lambalar ve Pusula tabelası" className="absolute inset-0" priority zoom />
+            <Float d={0.9} className="left-3 top-3 sm:left-6 sm:top-6">
+              <div className="flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 text-left shadow-[0_12px_32px_-8px_rgba(23,24,28,0.28)] backdrop-blur">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-[13px] font-bold text-ink">O7</span>
+                <span className="flex flex-col leading-tight"><span className="text-[13.5px] font-semibold text-ink">Masan hazır</span><span className="text-[12px] text-muted">Odak Salonu · O-07</span></span>
+              </div>
+            </Float>
+            <Float d={1.15} y={8} className="bottom-3 right-3 sm:bottom-6 sm:right-6">
+              <div className="w-[164px] rounded-2xl bg-white/95 p-3 text-left sm:w-[230px] sm:p-4 shadow-[0_16px_40px_-10px_rgba(23,24,28,0.32)] backdrop-blur">
+                <p className="text-[10.5px] sm:text-[11.5px] font-medium uppercase tracking-[0.06em] text-subtle">Bugün çalıştın</p>
+                <p className="num pt-1 text-[20px] leading-none text-ink sm:text-[28px]">4 sa 12 dk</p>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper"><motion.div initial={{ width: 0 }} animate={{ width: "72%" }} transition={{ duration: 1.6, ease, delay: 1.5 }} className="h-full rounded-full bg-brand" /></div>
+                <p className="pt-2 text-[11px] text-muted sm:text-[12px]">Haftalık hedefin %72&apos;si</p>
+              </div>
+            </Float>
           </div>
-        </motion.div>
-      </div>
+          <div className="relative aspect-square sm:aspect-[4/3] lg:aspect-auto">
+            <Tile src="/img/odak.webp" alt="Odak Salonu: bölmeli bireysel masalar ve masa lambaları" className="absolute inset-0" />
+            <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md sm:bottom-4 sm:left-4 sm:text-[13px]">Odak Salonu<span className="hidden sm:inline"> · tam sessizlik</span></span>
+          </div>
+          <div className="relative aspect-square sm:aspect-[4/3] lg:aspect-auto">
+            <Tile src="/img/bar.webp" alt="Kahve barı: filtre kahve, çay ve vitrin" className="absolute inset-0" />
+            <Float d={1.35} y={5} className="bottom-3 left-3 sm:bottom-4 sm:left-4">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/95 py-1.5 pl-1.5 pr-3 text-[12px] font-semibold text-ink shadow-[0_8px_24px_-8px_rgba(23,24,28,0.3)] sm:text-[13px]"><span className="flex size-6 items-center justify-center rounded-full bg-ink text-accent"><Coffee size={13} strokeWidth={2.4} aria-hidden="true" /></span>Girişte ikram</span>
+            </Float>
+          </div>
+        </div>
+        <p className="pt-3 text-right text-[12px] text-subtle">Görseller iç mekân tasarım çizimidir.</p>
+      </motion.div>
 
       {facts.length > 0 && (
-        <div className="mx-auto max-w-[1120px] px-5 pb-6 pt-10 sm:px-8 sm:pt-14">
-          <dl className="grid grid-cols-2 gap-y-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+        <div className="relative mx-auto max-w-[1120px] px-5 pb-16 pt-10 sm:px-8 sm:pt-12">
+          <dl className="grid grid-cols-2 gap-y-8 rounded-[28px] border border-line bg-white/70 py-8 backdrop-blur sm:grid-cols-4 sm:divide-x sm:divide-line">
             {facts.map((f, k) => (
               <motion.div key={f.l} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.7 + k * 0.08 }} className="flex flex-col items-center gap-1.5 px-3 text-center">
-                <dd className="num text-[26px] font-semibold leading-none tracking-[-0.02em] text-ink sm:text-[32px]">{f.v}</dd>
-                <dt className="text-[13.5px] text-muted sm:text-[14.5px]">{f.l}</dt>
+                <dd className="num text-[24px] font-semibold leading-none tracking-[-0.02em] text-ink sm:text-[30px]">{f.v}</dd>
+                <dt className="text-[13px] text-muted sm:text-[14px]">{f.l}</dt>
               </motion.div>
             ))}
           </dl>
