@@ -2,11 +2,10 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
-import { Check, ChevronLeft, ChevronRight, Coffee, Users } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Pkg } from "@/lib/data";
 import { tl } from "@/lib/format";
 import { Btn, More } from "./ui";
-import { HeroMark } from "./compass";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -25,76 +24,36 @@ const SLIDES = [
   { k: "bar", img: "/img/bar.webp", alt: "Kahve barı", cap: "Kahve barı · çay, filtre kahve, latte" },
   { k: "meydan", img: "/img/meydan.webp", alt: "Meydan: yuvarlak masalar", cap: "Meydan · birlikte çalış, soru çöz" },
 ];
-export function Hero({ title, sub, opening, odak, perks = [] }: { title: string; sub: string; opening: string | null; odak: number; perks?: string[] }) {
-  const img = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: img, offset: ["start end", "start 0.15"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], [44, 28]);
-  const inner = useTransform(scrollYProgress, [0, 1], [1.15, 1]);
+type HeroP = { title: string; sub: string; opening: string | null; odak: number; perks?: string[] };
+const splitTitle = (t: string) => { const w = t.trim().split(/\s+/); return [w[0], w.slice(1).join(" ")]; };
+function useSlides() { const [i, setI] = useState(0); useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % SLIDES.length), 5000); return () => clearInterval(t); }, []); return [i, setI] as const; }
+const Perks = ({ perks, light }: { perks: string[]; light?: boolean }) => <ul className={`flex flex-wrap gap-x-5 gap-y-2 text-[14px] ${light ? "text-white/75" : "text-muted"}`}>{perks.map((x) => <li key={x} className="flex items-center gap-1.5"><Check size={15} strokeWidth={2.4} className={light ? "text-accent" : "text-brand"} aria-hidden="true" />{x}</li>)}</ul>;
+
+/* Hero — Sinematik: tam ekran salon görseli (Odak, Kahve barı, Meydan döner), altta sola yaslı başlık */
+export function Hero({ title, sub, opening, perks = [] }: HeroP) {
+  const [i, setI] = useSlides(); const [a, b] = splitTitle(title);
   const cd = useCountdown(opening);
-  const [slide, setSlide] = useState(0);
-  useEffect(() => { const t = setInterval(() => setSlide((x) => (x + 1) % SLIDES.length), 4500); return () => clearInterval(t); }, []);
-  const [lit, setLit] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setLit(true), 900); return () => clearTimeout(t); }, []);
-  const words = title.trim().split(/\s+/);
   return (
-    <section className="relative overflow-hidden bg-white">
-      <div aria-hidden="true" className="dots pointer-events-none absolute inset-x-0 top-0 h-[720px]" />
-      <div className="relative mx-auto flex max-w-[980px] flex-col items-center gap-5 px-5 pb-14 pt-12 text-center sm:px-8 sm:pt-20">
-        <HeroMark />
-        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="text-[17px] font-semibold text-subtle sm:text-[19px]">Pusula Kütüphane &amp; Kafe · Ardahan</motion.p>
-        <h1 className="display text-[56px] leading-[1.02] sm:text-[88px] lg:text-[104px]">
-          {[words.slice(0, 1), words.slice(1)].filter((g) => g.length).map((g, gi) => (
-            <span key={gi} className="inline-block whitespace-nowrap">
-              <span className={gi === 1 || words.length === 1 ? `hl ${lit ? "in" : ""}` : ""}>
-                {g.map((w, k) => (
-                  <motion.span key={k} className="inline-block" initial={{ opacity: 0, y: 24, filter: "blur(12px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.9, ease, delay: 0.1 + (gi + k) * 0.09 }}>
-                    {w}{k < g.length - 1 && "\u00A0"}
-                  </motion.span>
-                ))}
-              </span>
-              {gi === 0 && words.length > 1 && "\u00A0"}
-            </span>
-          ))}
-        </h1>
-        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.45 }} className="max-w-[620px] text-[19px] leading-[1.45] text-muted sm:text-[23px]">{sub}</motion.p>
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.6 }} className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 pt-3">
-          <Btn href="#onkayit" big>Ön kayıt ol</Btn>
-          <More href="#fiyatlar">Fiyatları gör</More>
+    <section className="relative isolate flex min-h-[calc(100svh-110px)] items-end overflow-hidden bg-night text-white">
+      <AnimatePresence initial={false}>
+        <motion.div key={i} className="absolute inset-0 -z-10" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.4, ease }}>
+          <Image src={SLIDES[i].img} alt={SLIDES[i].alt} fill priority={i === 0} sizes="100vw" className="object-cover" />
         </motion.div>
-        {perks.length > 0 && (
-          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.85 }} className="flex flex-wrap justify-center gap-x-5 gap-y-2 pt-1 text-[14px] text-muted">
-            {perks.map((p) => <li key={p} className="flex items-center gap-1.5"><Check size={15} strokeWidth={2.4} className="text-brand" aria-hidden="true" />{p}</li>)}
-          </motion.ul>
-        )}
-        {cd && (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="tnum text-[15px] text-subtle" aria-live="off">
-            Açılışa <b className="font-semibold text-ink">{cd.d} gün {cd.h} saat {cd.m} dakika</b>
-          </motion.p>
-        )}
-      </div>
-      <div className="mx-auto max-w-[1280px] px-3 pb-6 sm:px-6">
-        <motion.div ref={img} style={{ scale, borderRadius: radius }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.3 }} className="relative aspect-[4/5] overflow-hidden bg-paper sm:aspect-[16/9]">
-          <motion.div style={{ scale: inner }} className="absolute inset-0">
-            <AnimatePresence initial={false}>
-              <motion.div key={slide} className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease }}>
-                <Image src={SLIDES[slide].img} alt={SLIDES[slide].alt} fill priority={slide === 0} sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
-          <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3 sm:inset-x-7 sm:bottom-7">
-            <AnimatePresence mode="wait">
-              <motion.div key={slide} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.4 }} className="flex items-center gap-3 rounded-full border border-white/20 bg-white/15 py-2 pl-2 pr-4 text-white backdrop-blur-xl">
-                <span className="num flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2 text-[12px] text-ink">{SLIDES[slide].k === "odak" ? odak : SLIDES[slide].k === "bar" ? <Coffee size={15} aria-hidden="true" /> : <Users size={15} aria-hidden="true" />}</span>
-                <span className="text-[14px] font-medium">{SLIDES[slide].cap}</span>
-              </motion.div>
-            </AnimatePresence>
-            <div className="hidden gap-1.5 sm:flex" role="tablist" aria-label="Görseller">
-              {SLIDES.map((x, i) => <button key={x.k} role="tab" aria-selected={i === slide} aria-label={x.cap} onClick={() => setSlide(i)} className={`h-2 rounded-full transition-all ${i === slide ? "w-6 bg-white" : "w-2 bg-white/50"}`} />)}
-            </div>
-          </div>
+      </AnimatePresence>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/65 to-night/15" />
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-5 pb-14 pt-40 sm:px-8 sm:pb-20">
+        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="text-[17px] font-semibold text-white/70">Ardahan&apos;ın kütüphane kafesi</motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 }} className="display max-w-[900px] text-[56px] leading-[0.98] sm:text-[96px] lg:text-[112px]">{a} <span className="whitespace-nowrap text-accent">{b}</span></motion.h1>
+        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.25 }} className="max-w-[560px] text-[18px] leading-[1.5] text-white/80 sm:text-[21px]">{sub}</motion.p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
+          <Btn href="#onkayit" kind="yellow" big className="!bg-accent">Ön kayıt ol</Btn>
+          <More href="#fiyatlar" light>Fiyatları gör</More>
+          {cd && <span className="num text-[13px] text-white/70">Açılışa {cd.d} gün {cd.h} sa {cd.m} dk</span>}
         </motion.div>
+        <div className="flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-6">
+          <Perks perks={perks} light />
+          <div className="flex gap-2" role="tablist" aria-label="Görseller">{SLIDES.map((x, k) => <button key={x.k} role="tab" aria-selected={k === i} onClick={() => setI(k)} className={`rounded-full px-3 py-1.5 text-[13px] transition-colors ${k === i ? "bg-white text-ink" : "bg-white/10 text-white/80 hover:bg-white/20"}`}>{x.cap.split(" · ")[0].replace("masalık ", "")}</button>)}</div>
+        </div>
       </div>
     </section>
   );
