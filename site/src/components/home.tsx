@@ -27,32 +27,41 @@ const SLIDES = [
 type HeroP = { title: string; sub: string; opening: string | null; odak: number; perks?: string[] };
 const splitTitle = (t: string) => { const w = t.trim().split(/\s+/); return [w[0], w.slice(1).join(" ")]; };
 function useSlides() { const [i, setI] = useState(0); useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % SLIDES.length), 5000); return () => clearInterval(t); }, []); return [i, setI] as const; }
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const Perks = ({ perks, light }: { perks: string[]; light?: boolean }) => <ul className={`flex flex-wrap gap-x-5 gap-y-2 text-[14px] ${light ? "text-white/75" : "text-muted"}`}>{perks.map((x) => <li key={x} className="flex items-center gap-1.5"><Check size={15} strokeWidth={2.4} className={light ? "text-accent" : "text-brand"} aria-hidden="true" />{x}</li>)}</ul>;
 
-/* Hero — Sinematik: tam ekran salon görseli (Odak, Kahve barı, Meydan döner), altta sola yaslı başlık */
-export function Hero({ title, sub, opening, perks = [] }: HeroP) {
+/* Hero — Apple sadeliği: beyaz zemin, ortalı kısa başlık, iki eylem; altında kaydırınca büyüyen salon görseli */
+export function Hero({ title, sub, opening }: HeroP) {
   const [i, setI] = useSlides(); const [a, b] = splitTitle(title);
   const cd = useCountdown(opening);
+  const img = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: img, offset: ["start end", "start 0.2"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
+  const short = sub.split(/(?<=\.)\s/)[0];
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-110px)] items-end overflow-hidden bg-night text-white">
-      <AnimatePresence initial={false}>
-        <motion.div key={i} className="absolute inset-0 -z-10" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.4, ease }}>
-          <Image src={SLIDES[i].img} alt={SLIDES[i].alt} fill priority={i === 0} sizes="100vw" className="object-cover" />
+    <section className="bg-white">
+      <div className="mx-auto flex max-w-[980px] flex-col items-center gap-4 px-5 pb-12 pt-16 text-center sm:px-8 sm:pt-24">
+        <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="text-[17px] font-semibold text-subtle sm:text-[19px]">Pusula Kütüphane &amp; Kafe</motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.08 }} className="display text-[52px] leading-[1.02] sm:text-[88px] lg:text-[96px]">
+          {a} <span className={`whitespace-nowrap hl ${b ? "in" : ""}`}>{b}</span>
+        </motion.h1>
+        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.2 }} className="max-w-[560px] text-[19px] leading-[1.45] text-muted sm:text-[24px]">{short}</motion.p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }} className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 pt-3">
+          <Btn href="#onkayit" big>Ön kayıt ol</Btn>
+          <More href="#fiyatlar">Fiyatları gör</More>
         </motion.div>
-      </AnimatePresence>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/65 to-night/15" />
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-5 pb-14 pt-40 sm:px-8 sm:pb-20">
-        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="text-[17px] font-semibold text-white/70">Ardahan&apos;ın kütüphane kafesi</motion.p>
-        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.1 }} className="display max-w-[900px] text-[56px] leading-[0.98] sm:text-[96px] lg:text-[112px]">{a} <span className="whitespace-nowrap text-accent">{b}</span></motion.h1>
-        <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.25 }} className="max-w-[560px] text-[18px] leading-[1.5] text-white/80 sm:text-[21px]">{sub}</motion.p>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
-          <Btn href="#onkayit" kind="yellow" big className="!bg-accent">Ön kayıt ol</Btn>
-          <More href="#fiyatlar" light>Fiyatları gör</More>
-          {cd && <span className="num text-[13px] text-white/70">Açılışa {cd.d} gün {cd.h} sa {cd.m} dk</span>}
+        {cd && <p className="tnum pt-1 text-[14px] text-subtle">Açılışa {cd.d} gün {cd.h} saat {cd.m} dakika</p>}
+      </div>
+      <div className="mx-auto max-w-[1180px] px-4 pb-8 sm:px-8">
+        <motion.div ref={img} style={{ scale }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: 0.25 }} className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-paper sm:aspect-[16/9]">
+          <AnimatePresence initial={false}>
+            <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease }}>
+              <Image src={SLIDES[i].img} alt={SLIDES[i].alt} fill priority={i === 0} sizes="(max-width: 1180px) 100vw, 1180px" className="object-cover" />
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
-        <div className="flex flex-wrap items-end justify-between gap-6 border-t border-white/15 pt-6">
-          <Perks perks={perks} light />
-          <div className="flex gap-2" role="tablist" aria-label="Görseller">{SLIDES.map((x, k) => <button key={x.k} role="tab" aria-selected={k === i} onClick={() => setI(k)} className={`rounded-full px-3 py-1.5 text-[13px] transition-colors ${k === i ? "bg-white text-ink" : "bg-white/10 text-white/80 hover:bg-white/20"}`}>{x.cap.split(" · ")[0].replace("masalık ", "")}</button>)}</div>
+        <div className="mt-5 flex justify-center gap-2" role="tablist" aria-label="Görseller">
+          {SLIDES.map((x, k) => <button key={x.k} role="tab" aria-selected={k === i} onClick={() => setI(k)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${k === i ? "bg-ink text-white" : "bg-paper text-muted hover:text-ink"}`}>{x.cap.split(" · ")[0].replace("masalık ", "")}</button>)}
         </div>
       </div>
     </section>

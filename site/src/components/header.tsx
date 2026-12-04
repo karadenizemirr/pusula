@@ -29,29 +29,19 @@ export function Header({ site }: { site?: Site }) {
   const isOn = (href: string) => !href.includes("#") && path.startsWith(href);
   return (
     <>
-      {showBanner && (
-        <div className="bg-accent px-5 py-2.5 text-center text-[13.5px] leading-snug text-ink">
-          {b!.label && <b className="font-semibold">{cap(b!.label)}. </b>}
-          <span>{b!.text}</span>
-          {b!.link && <Link href={b!.link} className="ml-1.5 whitespace-nowrap font-semibold underline underline-offset-2">{b!.link_text || "İncele"}</Link>}
-        </div>
-      )}
-      <header className="sticky top-0 z-40 bg-night text-white">
-        <div className="mx-auto flex h-[68px] max-w-[1120px] items-center justify-between gap-6 px-5 sm:px-8">
+      <header className="sticky top-0 z-40 bg-night/[0.88] text-white backdrop-blur-xl backdrop-saturate-150">
+        <div className="mx-auto flex h-12 max-w-[1080px] items-center justify-between gap-6 px-5 sm:px-8">
           <Link href="/" aria-label="Pusula ana sayfa" className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-beyaz.svg" alt="Pusula" width={112} height={20} className="h-[20px] w-auto" />
+            <img src="/logo-beyaz.svg" alt="Pusula" width={90} height={16} className="h-[16px] w-auto" />
           </Link>
           <nav aria-label="Ana menü" className="hidden items-center gap-8 md:flex">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined} className={`relative py-2 text-[14.5px] transition-colors ${isOn(n.href) ? "text-white" : "text-white/65 hover:text-white"}`}>
-                {n.label}
-                {isOn(n.href) && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2"><Arrow /></span>}
-              </Link>
+              <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined} className={`text-[13px] transition-colors ${isOn(n.href) ? "text-white" : "text-white/70 hover:text-white"}`}>{n.label}</Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/#onkayit" className="hidden h-10 items-center rounded-full bg-accent px-5 text-[14px] font-semibold text-ink transition-transform hover:scale-[1.03] sm:inline-flex">Ön kayıt ol</Link>
+            <Link href="/#onkayit" className="hidden rounded-full bg-accent px-3.5 py-[5px] text-[12.5px] font-semibold text-ink transition-opacity hover:opacity-90 sm:inline-flex">Ön kayıt</Link>
             <button onClick={() => setOpen((o) => !o)} aria-label={open ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={open} className="-mr-2 flex size-11 items-center justify-center md:hidden">
               <span className="relative block h-3 w-[18px]">
                 <motion.span animate={open ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }} transition={{ duration: 0.3, ease }} className="absolute left-0 top-0 h-[1.5px] w-full rounded bg-white" />
@@ -62,7 +52,7 @@ export function Header({ site }: { site?: Site }) {
         </div>
         <AnimatePresence>
           {open && (
-            <motion.div initial={{ height: 0 }} animate={{ height: "calc(100dvh - 68px)" }} exit={{ height: 0 }} transition={{ duration: 0.45, ease }} className="overflow-hidden bg-night md:hidden" role="dialog" aria-modal="true" aria-label="Menü">
+            <motion.div initial={{ height: 0 }} animate={{ height: "calc(100dvh - 48px)" }} exit={{ height: 0 }} transition={{ duration: 0.45, ease }} className="overflow-hidden bg-night md:hidden" role="dialog" aria-modal="true" aria-label="Menü">
               <nav className="flex flex-col px-8 pb-10 pt-4">
                 {NAV.map((n, i) => (
                   <motion.div key={n.href} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.035, duration: 0.35 }}>
@@ -78,6 +68,13 @@ export function Header({ site }: { site?: Site }) {
           )}
         </AnimatePresence>
       </header>
+      {showBanner && !open && (
+        <div className="bg-paper px-5 py-3 text-center text-[14px] text-ink">
+          {b!.label && <span className="mr-1 font-semibold">{cap(b!.label)}.</span>}
+          <span className="text-muted">{b!.text}</span>
+          {b!.link && <Link href={b!.link} className="ml-1.5 whitespace-nowrap text-brand hover:underline">{b!.link_text || "İncele"} ›</Link>}
+        </div>
+      )}
     </>
   );
 }
