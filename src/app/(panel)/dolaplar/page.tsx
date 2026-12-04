@@ -4,6 +4,8 @@ import { Card, CardTitle, PageHeader } from "@/components/ui";
 import { date, todayISO } from "@/lib/format";
 import { AssignForm } from "./assign-form";
 import { releaseLocker, renewLocker } from "./actions";
+import { LockerManage } from "./manage";
+import { isAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 type L = { code: string; membership_id: string | null; memberships: { ends_on: string; member_id: string; members: { full_name: string } | null } | null };
@@ -15,6 +17,7 @@ export default async function Dolaplar() {
     supabase.from("lockers").select("code, membership_id, memberships(ends_on, member_id, members!memberships_member_id_fkey(full_name))").order("code"),
     supabase.from("member_overview").select("id, full_name, member_no").in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]).order("full_name"),
   ]);
+  const admin = await isAdmin();
   const lockers = (data ?? []) as unknown as L[];
   const state = (l: L) => (!l.memberships ? "free" : l.memberships.ends_on < today ? "expired" : "taken");
   const free = lockers.filter((l) => state(l) === "free").map((l) => l.code);
@@ -57,6 +60,7 @@ export default async function Dolaplar() {
           ))}
         </Card>
       </div>
+      {admin && <LockerManage free={free} />}
     </>
   );
 }

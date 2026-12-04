@@ -6,11 +6,14 @@ import { Button, Card, CardTitle, Empty, PageHeader, inputCls } from "@/componen
 import { MemberPicker } from "@/components/member-picker";
 import { date, time } from "@/lib/format";
 import { waLink } from "@/lib/ops";
-import { cancelEvent, register, removeRegistration, toggleAttend } from "../actions";
+import { cancelEvent, deleteEvent, register, removeRegistration, toggleAttend } from "../actions";
+import { ConfirmButton } from "@/components/confirm-button";
+import { todayISO } from "@/lib/format";
 import { setEventWeb } from "../../web/actions";
-import { KINDS } from "../form";
+import { EventForm, KINDS } from "../form";
 
 export const dynamic = "force-dynamic";
+const hm = (iso: string, k: "d" | "t") => { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)); const g = (t: string) => p.find((x) => x.type === t)?.value ?? ""; return k === "d" ? `${g("year")}-${g("month")}-${g("day")}` : `${g("hour")}:${g("minute")}`; };
 
 export default async function Etkinlik({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,7 +26,12 @@ export default async function Etkinlik({ params }: { params: Promise<{ id: strin
   return (
     <>
       <PageHeader title={e.title} crumb={{ href: "/etkinlikler", label: "Etkinlikler" }} sub={`${KINDS[e.kind] ?? e.kind} · ${date(e.starts_at, { weekday: "long", day: "numeric", month: "long" })} ${time(e.starts_at)}${e.ends_at ? `–${time(e.ends_at)}` : ""} · ${e.location}`}
-        actions={<form action={cancelEvent}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="cancel" value={e.cancelled ? "0" : "1"} /><Button variant={e.cancelled ? "secondary" : "danger"}>{e.cancelled ? "Yeniden aç" : "Etkinliği iptal et"}</Button></form>} />
+        actions={<><form action={cancelEvent}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="cancel" value={e.cancelled ? "0" : "1"} /><Button>{e.cancelled ? "Yeniden aç" : "İptal et"}</Button></form>
+          <form action={deleteEvent}><input type="hidden" name="id" value={e.id} /><ConfirmButton message={`“${e.title}” ve ${regs.length} kayıt kalıcı olarak silinsin mi? Sadece duyurmak istemiyorsanız “İptal et” yeterli.`}>Sil</ConfirmButton></form></>} />
+      <details className="group rounded-2xl border border-line bg-white shadow-card">
+        <summary className="cursor-pointer list-none px-5 py-3.5 text-[14px] font-semibold text-brand">Etkinliği düzenle <span className="text-muted group-open:hidden">›</span></summary>
+        <div className="border-t border-soft p-5"><EventForm today={todayISO()} e={{ id: e.id, title: e.title, kind: e.kind, location: e.location, capacity: e.capacity, description: e.description, day: hm(e.starts_at, "d"), start: hm(e.starts_at, "t"), end: e.ends_at ? hm(e.ends_at, "t") : "" }} /></div>
+      </details>
       {e.description && <p className="max-w-3xl text-[14.5px] text-muted">{e.description}</p>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card pad={false}>

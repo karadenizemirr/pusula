@@ -1,17 +1,18 @@
-import { Calculator, Copy, Plus, Repeat, Trash, Truck } from "lucide-react";
+import { Calculator, Copy, Plus, Repeat, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { currentStaff } from "@/lib/auth";
 import { Button, Card, CardTitle, Empty, PageHeader, Segmented, Stat, td, th } from "@/components/ui";
 import { EXPENSE, FIXED, lastMonths, monthRange, perms, waLink } from "@/lib/ops";
 import { date, payLabel, tl, todayISO } from "@/lib/format";
-import { copyRecurring, deleteExpense } from "./actions";
+import { copyRecurring, deleteExpense, removeSupplier } from "./actions";
+import { ConfirmButton } from "@/components/confirm-button";
 import { ExpenseForm, SupplierForm } from "./forms";
 
 export const dynamic = "force-dynamic";
 
-export default async function Giderler({ searchParams }: { searchParams: Promise<{ ay?: string; kat?: string }> }) {
+export default async function Giderler({ searchParams }: { searchParams: Promise<{ ay?: string; kat?: string; duzenle?: string }> }) {
   const today = todayISO();
-  const { ay = today.slice(0, 7), kat = "" } = await searchParams;
+  const { ay = today.slice(0, 7), kat = "", duzenle } = await searchParams;
   const r = monthRange(ay);
   const supabase = await createClient();
   const [me, p, { data: suppliers }] = await Promise.all([currentStaff(), perms(supabase), supabase.from("suppliers").select("id, name, category, phone, note").eq("active", true).order("name")]);
@@ -25,6 +26,7 @@ export default async function Giderler({ searchParams }: { searchParams: Promise
   let q = supabase.from("expenses").select("id, category, description, amount, paid_on, method, document_no, recurring, suppliers(name), staff:staff!expenses_created_by_fkey(full_name)").gte("paid_on", r.first).lt("paid_on", r.next).order("paid_on", { ascending: false });
   if (kat) q = q.eq("category", kat);
   const [{ data: rows }, { data: all }] = await Promise.all([q, supabase.from("expenses").select("category, amount, recurring").gte("paid_on", r.first).lt("paid_on", r.next)]);
+  const { data: editing } = duzenle ? await supabase.from("expenses").select("id, category, description, amount, paid_on, method, supplier_id, document_no, recurring").eq("id", duzenle).maybeSingle() : { data: null };
   const total = (all ?? []).reduce((a, e) => a + Number(e.amount), 0);
   const fixed = (all ?? []).filter((e) => FIXED.includes(e.category) || e.recurring).reduce((a, e) => a + Number(e.amount), 0);
   const byCat = new Map<string, number>(); for (const e of all ?? []) byCat.set(e.category, (byCat.get(e.category) ?? 0) + Number(e.amount));
@@ -40,6 +42,7 @@ export default async function Giderler({ searchParams }: { searchParams: Promise
         <Stat label="Değişken giderler" value={tl(total - fixed)} sub="Tedarik, fatura, bakım, pazarlama" icon={Calculator} tone="violet" />
         <Stat label="Tedarikçi" value={suppliers?.length ?? 0} sub="Aktif tedarikçi" icon={Truck} tone="accent" />
       </div>
+      {editing && <div id="duzenle"><Card><CardTitle right={<a href={`/giderler?ay=${ay}${kat ? `&kat=${kat}` : ""}`} className="text-[13px] font-semibold text-muted">Kapat</a>}>Gideri düzenle</CardTitle><ExpenseForm key={editing.id} e={{ ...editing, amount: Number(editing.amount) }} suppliers={suppliers ?? []} today={today} /></Card></div>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card pad={false}>
           <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-0">
@@ -56,7 +59,7 @@ export default async function Giderler({ searchParams }: { searchParams: Promise
                 <td className={td + " text-muted"}>{(e.suppliers as unknown as { name: string } | null)?.name ?? "—"}</td>
                 <td className={td}>{payLabel[e.method]}</td>
                 <td className={td + " tnum text-right font-semibold"}>{tl(e.amount)}</td>
-                <td className={td + " text-right"}><form action={deleteExpense}><input type="hidden" name="id" value={e.id} /><button aria-label="Gideri sil" className="rounded-lg p-1.5 text-subtle hover:bg-bad-tint hover:text-bad"><Trash size={15} /></button></form></td>
+                <td className={td + " whitespace-nowrap text-right"}><a href={`/giderler?ay=${ay}${kat ? `&kat=${kat}` : ""}&duzenle=${e.id}#duzenle`} className="mr-1 rounded-lg px-2 py-1.5 text-[13px] font-semibold text-brand hover:bg-brand-tint">Düzenle</a><form action={deleteExpense} className="inline"><input type="hidden" name="id" value={e.id} /><ConfirmButton small message={`“${e.description}” (${tl(e.amount)}) silinsin mi?`}>Sil</ConfirmButton></form></td>
               </tr>))}</tbody>
           </table></div> : <Empty icon={Calculator} title="Bu ay gider kaydı yok">Kira ve maaş gibi sabit giderleri bir kez &quot;tekrarlayan&quot; olarak girin; sonraki aylarda tek tıkla kopyalayın.</Empty>}
         </Card>
@@ -75,10 +78,16 @@ export default async function Giderler({ searchParams }: { searchParams: Promise
           <Card>
             <CardTitle icon={Truck}>Tedarikçiler</CardTitle>
             {suppliers?.map((x) => (
-              <div key={x.id} className="flex items-center justify-between gap-3 border-b border-soft py-2 text-[14px] last:border-0">
-                <span><b>{x.name}</b>{x.category && <span className="text-muted"> · {x.category}</span>}</span>
-                {x.phone && <a href={waLink(x.phone)} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-brand">WhatsApp</a>}
-              </div>
+              <details key={x.id} className="group border-b border-soft py-2 text-[14px] last:border-0">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <span><b>{x.name}</b>{x.category && <span className="text-muted"> · {x.category}</span>}</span>
+                  <span className="flex items-center gap-3">{x.phone && <a href={waLink(x.phone)} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-brand">WhatsApp</a>}<span className="text-[13px] font-semibold text-muted">Düzenle</span></span>
+                </summary>
+                <div className="mt-3 flex flex-col gap-3 rounded-xl bg-[#FAFAF8] p-3">
+                  <SupplierForm x={x} />
+                  <form action={removeSupplier}><input type="hidden" name="id" value={x.id} /><ConfirmButton small message={`“${x.name}” tedarikçi listesinden kaldırılsın mı? Geçmiş kayıtlarda adı kalır.`}>Listeden kaldır</ConfirmButton></form>
+                </div>
+              </details>
             ))}
             <SupplierForm />
           </Card>

@@ -18,3 +18,11 @@ export const CHECKLISTS = {
   ],
 } as const;
 export type ChecklistItem = { label: string; done: boolean; by?: string; at?: string };
+
+type Lists = { opening: string[]; closing: string[] };
+/** Ayarlarda kayıtlı liste varsa onu, yoksa varsayılanı döndürür. */
+export function checklistOf(value: unknown): Lists {
+  const v = (value ?? {}) as Partial<Lists>;
+  const ok = (a: unknown): a is string[] => Array.isArray(a) && a.every((x) => typeof x === "string") && a.length > 0;
+  return { opening: ok(v.opening) ? v.opening : [...CHECKLISTS.opening], closing: ok(v.closing) ? v.closing : [...CHECKLISTS.closing] };
+}

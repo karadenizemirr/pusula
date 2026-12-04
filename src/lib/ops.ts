@@ -35,3 +35,7 @@ export async function perms(supabase: { from: (t: string) => any }) { // eslint-
   const { data } = await supabase.from("settings").select("value").eq("key", "staff_permissions").maybeSingle();
   return (data?.value ?? {}) as Record<string, boolean>;
 }
+
+/** Kodda adıyla kullanılan paketler: silinemez, kodu değişmez. */
+export const SYSTEM_PACKAGES = ["tek_giris", "dolap", "rota_saat"];
+export const PACKAGE_KINDS: Record<string, string> = { single_entry: "Tek giriş / kart", membership: "Üyelik", combo: "Kombine", club: "Deneme kulübü", locker: "Dolap", room_hourly: "Oda (saatlik)" };

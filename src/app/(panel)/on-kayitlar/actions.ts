@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/auth";
 import { rpcError } from "@/lib/ops";
 
 export async function addLead(_: unknown, f: FormData) {
@@ -47,4 +48,11 @@ export async function convertLead(f: FormData) {
   revalidatePath("/on-kayitlar");
   const pkg = l.interest === "yillik" ? "&paket=yillik" : l.interest === "aylik" ? "&paket=aylik" : "";
   redirect(`/paket-sat?uye=${memberId}${pkg}`);
+}
+
+export async function deleteLead(f: FormData) {
+  if (!(await isAdmin())) return;
+  const supabase = await createClient();
+  await supabase.from("leads").delete().eq("id", String(f.get("id")));
+  revalidatePath("/on-kayitlar");
 }

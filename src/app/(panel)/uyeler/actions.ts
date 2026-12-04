@@ -128,3 +128,11 @@ export async function endFreeze(formData: FormData) {
   if (error) redirect(`/uyeler/${member_id}?hata=${encodeURIComponent(error.message)}`);
   revalidatePath(`/uyeler/${member_id}`);
 }
+
+export async function forgetMember(f: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_forget_member", { p_id: String(f.get("id")) });
+  if (error) redirect(`/uyeler/${String(f.get("id"))}?hata=${encodeURIComponent(error.message)}`);
+  revalidatePath("/uyeler");
+  redirect(data === "deleted" ? "/uyeler?silindi=1" : `/uyeler/${String(f.get("id"))}`);
+}

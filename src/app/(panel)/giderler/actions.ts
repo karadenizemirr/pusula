@@ -11,14 +11,16 @@ export async function addExpense(_: unknown, f: FormData) {
   const amount = num(f.get("amount"));
   const description = String(f.get("description") || "").trim();
   if (!(amount > 0) || !description) return { error: "Tutar ve açıklama gerekli." };
-  const { error } = await supabase.from("expenses").insert({
+  const id = String(f.get("id") || "");
+  const row = {
     category: String(f.get("category")), description, amount, paid_on: String(f.get("paid_on") || todayISO()),
     method: String(f.get("method") || "transfer"), supplier_id: String(f.get("supplier_id") || "") || null,
-    document_no: String(f.get("document_no") || "") || null, recurring: f.get("recurring") === "on", created_by: user?.id,
-  });
-  if (error) return { error: "Kaydedilemedi. Gider eklemeye yetkiniz olmayabilir." };
+    document_no: String(f.get("document_no") || "") || null, recurring: f.get("recurring") === "on",
+  };
+  const { error, data } = id ? await supabase.from("expenses").update(row).eq("id", id).select("id") : await supabase.from("expenses").insert({ ...row, created_by: user?.id }).select("id");
+  if (error || !data?.length) return { error: id ? "Kaydedilemedi. Gider düzenlemeyi yalnızca yönetici yapabilir." : "Kaydedilemedi. Gider eklemeye yetkiniz olmayabilir." };
   revalidatePath("/giderler"); revalidatePath("/kar-zarar");
-  return { ok: "Gider kaydedildi." };
+  return { ok: id ? "Gider güncellendi." : "Gider kaydedildi." };
 }
 
 export async function deleteExpense(f: FormData) {
@@ -52,8 +54,17 @@ export async function addSupplier(_: unknown, f: FormData) {
   const supabase = await createClient();
   const name = String(f.get("name") || "").trim();
   if (name.length < 2) return { error: "Tedarikçi adı gerekli." };
-  const { error } = await supabase.from("suppliers").insert({ name, category: String(f.get("category") || "") || null, phone: String(f.get("phone") || "").replace(/\D/g, "") || null, note: String(f.get("note") || "") || null });
-  if (error) return { error: "Eklenemedi. Yetkiniz olmayabilir." };
+  const id = String(f.get("id") || "");
+  const row = { name, category: String(f.get("category") || "") || null, phone: String(f.get("phone") || "").replace(/\D/g, "") || null, note: String(f.get("note") || "") || null };
+  const { error } = id ? await supabase.from("suppliers").update(row).eq("id", id) : await supabase.from("suppliers").insert(row);
+  if (error) return { error: "Kaydedilemedi. Yetkiniz olmayabilir." };
   revalidatePath("/giderler"); revalidatePath("/stok");
-  return { ok: "Tedarikçi eklendi." };
+  return { ok: id ? "Kaydedildi." : "Tedarikçi eklendi." };
+}
+
+/** Tedarikçi listeden kaldırılır; geçmiş gider ve stok kayıtlarında adı korunur. */
+export async function removeSupplier(f: FormData) {
+  const supabase = await createClient();
+  await supabase.from("suppliers").update({ active: false }).eq("id", String(f.get("id")));
+  revalidatePath("/giderler"); revalidatePath("/stok");
 }

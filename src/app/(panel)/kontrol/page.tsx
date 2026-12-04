@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardTitle, PageHeader } from "@/components/ui";
-import { CHECKLISTS, type ChecklistItem } from "@/lib/checklists";
+import { checklistOf, type ChecklistItem } from "@/lib/checklists";
+import { isAdmin } from "@/lib/auth";
+import { ChecklistEditor } from "./edit";
 import { date, time, todayISO } from "@/lib/format";
 import { toggleItem } from "./actions";
 
@@ -9,10 +11,11 @@ export const dynamic = "force-dynamic";
 export default async function Kontrol() {
   const supabase = await createClient();
   const today = todayISO();
-  const { data: runs } = await supabase.from("checklist_runs").select("kind, items").eq("run_date", today);
+  const [{ data: runs }, { data: cfg }, admin] = await Promise.all([supabase.from("checklist_runs").select("kind, items").eq("run_date", today), supabase.from("settings").select("value").eq("key", "checklists").maybeSingle(), isAdmin()]);
+  const def = checklistOf(cfg?.value);
   const lists = (["opening", "closing"] as const).map((kind) => {
     const saved = runs?.find((r) => r.kind === kind)?.items as ChecklistItem[] | undefined;
-    return { kind, items: saved ?? CHECKLISTS[kind].map((label) => ({ label, done: false })) };
+    return { kind, items: saved ?? def[kind].map((label) => ({ label, done: false })) };
   });
   return (
     <>
@@ -38,6 +41,12 @@ export default async function Kontrol() {
           </Card>
         ))}
       </div>
+      {admin && (
+        <details className="group rounded-2xl border border-line bg-white shadow-card">
+          <summary className="cursor-pointer list-none px-5 py-3.5 text-[14px] font-semibold text-brand">Maddeleri düzenle <span className="text-muted group-open:hidden">›</span></summary>
+          <div className="border-t border-soft p-5"><ChecklistEditor opening={def.opening} closing={def.closing} /></div>
+        </details>
+      )}
     </>
   );
 }

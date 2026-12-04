@@ -4,7 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { Alert, Avatar, Card, CardTitle, Empty, PageHeader, Segmented, Stat, td, th } from "@/components/ui";
 import { capOf, LEAD, waLink } from "@/lib/ops";
 import { date, initials, maskPhone } from "@/lib/format";
-import { convertLead, setLeadStatus } from "./actions";
+import { convertLead, deleteLead, setLeadStatus } from "./actions";
+import { ConfirmButton } from "@/components/confirm-button";
+import { isAdmin } from "@/lib/auth";
 import { LeadForm } from "./form";
 
 export const dynamic = "force-dynamic";
@@ -14,10 +16,11 @@ const TONE: Record<string, string> = { new: "bg-brand-tint text-brand-dark", con
 export default async function OnKayitlar({ searchParams }: { searchParams: Promise<{ d?: string; hata?: string }> }) {
   const { d = "acik", hata } = await searchParams;
   const supabase = await createClient();
-  const [{ data: all }, { data: cap }, active] = await Promise.all([
+  const [{ data: all }, { data: cap }, active, admin] = await Promise.all([
     supabase.from("leads").select("id, full_name, phone, exam, interest, guardian_phone, source, status, note, member_id, created_at, contacted_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("settings").select("value").eq("key", "member_cap").maybeSingle(),
     supabase.from("member_overview").select("id", { count: "exact", head: true }).in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]),
+    isAdmin(),
   ]);
   const leads = all ?? [];
   const by = (s: string) => leads.filter((l) => l.status === s);
@@ -52,7 +55,7 @@ export default async function OnKayitlar({ searchParams }: { searchParams: Promi
               <td className={td + " tnum w-10 font-semibold text-muted"}>{d === "waitlist" ? i + 1 : <Avatar text={initials(l.full_name)} size={32} tone="violet" />}</td>
               <td className={td}><div className="flex flex-col"><span className="font-semibold">{l.member_id ? <Link href={`/uyeler/${l.member_id}`} className="hover:text-brand">{l.full_name}</Link> : l.full_name}</span><span className="tnum text-[12px] text-subtle">{maskPhone(l.phone)}{l.guardian_phone ? " · veli var" : ""}</span></div></td>
               <td className={td}>{l.exam ?? "—"}</td>
-              <td className={td}>{INTEREST[l.interest ?? ""] ?? "—"}</td>
+              <td className={td}>{INTEREST[l.interest ?? ""] ?? l.interest ?? "—"}</td>
               <td className={td + " capitalize text-muted"}>{l.source}</td>
               <td className={td + " tnum whitespace-nowrap"}>{date(l.created_at, { day: "numeric", month: "short" })}{l.contacted_at && <span className="block text-[12px] text-subtle">arandı {date(l.contacted_at, { day: "numeric", month: "short" })}</span>}</td>
               <td className={td}><span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${TONE[l.status]}`}>{LEAD[l.status]}</span></td>
@@ -68,8 +71,10 @@ export default async function OnKayitlar({ searchParams }: { searchParams: Promi
                       <button className="h-8 rounded-lg border border-line px-2.5 text-[12.5px] font-semibold hover:bg-soft">Kaydet</button>
                     </form>
                     <form action={convertLead}><input type="hidden" name="id" value={l.id} /><button className="h-8 rounded-lg bg-brand px-3 text-[12.5px] font-semibold text-white hover:bg-brand-dark">Üye yap</button></form>
+                    {admin && <form action={deleteLead}><input type="hidden" name="id" value={l.id} /><ConfirmButton small message={`${l.full_name} ön kaydı ve mesaj geçmişi kalıcı olarak silinsin mi? (KVKK silme talebi için)`}>Sil</ConfirmButton></form>}
                   </div>
                 )}
+                {l.status === "converted" && admin && <div className="flex justify-end"><form action={deleteLead}><input type="hidden" name="id" value={l.id} /><ConfirmButton small message={`${l.full_name} ön kaydı silinsin mi? Üye kaydı etkilenmez.`}>Sil</ConfirmButton></form></div>}
               </td>
             </tr>
           ))}</tbody>

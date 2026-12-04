@@ -1,8 +1,8 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, Copy, MessageCircle, Save, Send } from "lucide-react";
-import { logMessage, saveTemplate } from "./actions";
+import { Check, Copy, FilePlus2, MessageCircle, Save, Send, Trash2 } from "lucide-react";
+import { createTemplate, deleteTemplate, logMessage, saveTemplate } from "./actions";
 import { Alert, Button } from "@/components/ui";
 
 export type Recipient = { key: string; member_id?: string | null; lead_id?: string | null; name: string; phone: string; vars: Record<string, string>; last?: string | null; detail: string };
@@ -12,7 +12,7 @@ const fill = (t: string, r: Recipient) => t.replace(/\{(\w+)\}/g, (_, k) => (k =
 const wa = (phone: string, text: string) => `https://wa.me/90${phone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(text)}`;
 
 export function Composer({ segment, recipients, templates, initialTpl }: { segment: string; recipients: Recipient[]; templates: Tpl[]; initialTpl?: string }) {
-  const [tplId, setTplId] = useState(initialTpl ?? templates[0]?.id);
+  const [tplId, setTplId] = useState<string>(initialTpl ?? templates[0]?.id ?? "");
   const tpl = templates.find((t) => t.id === tplId);
   const [body, setBody] = useState(tpl?.body ?? "");
   const [sent, setSent] = useState<Set<string>>(new Set());
@@ -40,6 +40,8 @@ export function Composer({ segment, recipients, templates, initialTpl }: { segme
         {recipients[0] && <div className="rounded-xl bg-[#ECF8EF] p-3 text-[13px] leading-relaxed text-[#1E4620]"><b className="block pb-1 text-[11.5px] uppercase tracking-wider text-[#3B6E3F]">Önizleme · {recipients[0].name}</b>{fill(body, recipients[0])}</div>}
         <div className="flex flex-wrap gap-2">
           {tpl && body !== tpl.body && <Button icon={Save} onClick={() => start(async () => { await saveTemplate(tpl.id, body); setMsg("Şablon kaydedildi."); })}>Şablonu kaydet</Button>}
+          <Button icon={FilePlus2} onClick={() => { const n = window.prompt("Yeni şablonun adı:"); if (n) start(async () => { const r = await createTemplate(n, segment, body); if (r.ok && r.id) { setTplId(r.id); setMsg("Yeni şablon kaydedildi."); } }); }}>Yeni şablon olarak kaydet</Button>
+          {tpl && <Button icon={Trash2} variant="danger" onClick={() => { if (window.confirm(`“${tpl.name}” şablonu silinsin mi?`)) start(async () => { await deleteTemplate(tpl.id); setMsg("Şablon silindi."); setTplId(templates.find((t) => t.id !== tpl.id)?.id ?? ""); }); }}>Şablonu sil</Button>}
           <Button icon={Copy} onClick={() => { navigator.clipboard.writeText(recipients.map((r) => r.phone).join("\n")); setMsg("Telefonlar panoya kopyalandı."); }}>Numaraları kopyala</Button>
         </div>
         {msg && <Alert tone="ok">{msg}</Alert>}

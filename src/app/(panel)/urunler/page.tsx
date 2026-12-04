@@ -9,9 +9,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Urunler() {
   const supabase = await createClient();
-  const [{ data }, me] = await Promise.all([supabase.from("products").select("*").order("category").order("sort"), currentStaff()]);
+  const [{ data }, me, { data: sold }, { data: moved }] = await Promise.all([supabase.from("products").select("*").order("category").order("sort"), currentStaff(), supabase.from("sale_items").select("product_id").not("product_id", "is", null), supabase.from("stock_movements").select("product_id")]);
+  const usedIds = new Set([...(sold ?? []), ...(moved ?? [])].map((x) => x.product_id));
   const admin = me?.role === "admin";
-  const products = (data ?? []).map((p) => ({ ...p, price: Number(p.price), member_price: p.member_price == null ? null : Number(p.member_price) }));
+  const products = (data ?? []).map((p) => ({ ...p, price: Number(p.price), member_price: p.member_price == null ? null : Number(p.member_price), cost: p.cost == null ? null : Number(p.cost), used: usedIds.has(p.id) }));
   const low = products.filter((p) => p.track_stock && (p.stock ?? 0) <= 5 && p.on_sale);
   return (
     <>

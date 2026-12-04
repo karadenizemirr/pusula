@@ -7,7 +7,8 @@ import { Alert, Avatar, Badge, Button, Card, CardTitle, LinkButton, inputCls } f
 import { PayForm } from "@/components/pay-form";
 import { date, initials, time, tl, payLabel, todayISO, addDays } from "@/lib/format";
 import { waLink } from "@/lib/ops";
-import { addNote, endFreeze, freeze, reissueQr, updateMember } from "../actions";
+import { addNote, endFreeze, forgetMember, freeze, reissueQr, updateMember } from "../actions";
+import { ConfirmButton } from "@/components/confirm-button";
 import { currentStaff } from "@/lib/auth";
 import { RefundForm } from "./refund-form";
 
@@ -231,6 +232,14 @@ export default async function UyeDetay({ params, searchParams }: { params: Promi
             <Card>
               <CardTitle sub="Yalnızca yönetici · yasal cayma hakları saklıdır">İade</CardTitle>
               {refundable.map((s, i) => <RefundForm key={s.id} memberId={m.id} ms={{ id: s.id, name: pname(s), total: Number(s.total) }} quote={quotes[i] ?? { amount: 0, paid: Number(s.total), rule: "" }} />)}
+            </Card>
+          )}
+
+          {admin && (
+            <Card>
+              <CardTitle sub="Yalnızca yönetici · KVKK silme talebi ya da hatalı kayıt">Üyeyi sil</CardTitle>
+              <p className="text-[13.5px] leading-relaxed text-muted">{(sales ?? []).length ? "Bu üyenin satış geçmişi var. Muhasebe kayıtları korunur; ad, telefon, veli, notlar ve mesajlar silinip kayıt anonimleştirilir." : "Satış geçmişi yok; üye ve tüm kişisel kayıtları kalıcı olarak silinir."}</p>
+              <form action={forgetMember}><input type="hidden" name="id" value={m.id} /><ConfirmButton message={`${m.full_name} için kişisel veriler kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?`}>{(sales ?? []).length ? "Anonimleştir" : "Üyeyi sil"}</ConfirmButton></form>
             </Card>
           )}
         </div>

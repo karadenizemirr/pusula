@@ -16,3 +16,17 @@ export async function saveTemplate(id: string, body: string) {
   revalidatePath("/mesajlar");
   return { ok: !error };
 }
+
+export async function createTemplate(name: string, segment: string, body: string) {
+  const supabase = await createClient();
+  if (name.trim().length < 2 || !body.trim()) return { ok: false };
+  const { data, error } = await supabase.from("message_templates").insert({ name: name.trim().slice(0, 60), segment, body, sort: 99 }).select("id").single();
+  revalidatePath("/mesajlar");
+  return { ok: !error, id: data?.id as string | undefined };
+}
+export async function deleteTemplate(id: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("message_templates").delete().eq("id", id);
+  revalidatePath("/mesajlar");
+  return { ok: !error };
+}
