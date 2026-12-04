@@ -1,152 +1,110 @@
-import Link from "next/link";
-import { Activity, CalendarCheck2, CalendarClock, CircleCheck, Coffee, DoorOpen, Inbox, ListChecks, MessageCircle, ShoppingBasket, Snowflake, Ticket, UserPlus, Users, Vault, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOccupancy, recentVisits } from "@/lib/data";
 import { currentStaff } from "@/lib/auth";
-import { Bar, Card, CardTitle, Delta, Empty, LinkButton, PageHeader, Stat } from "@/components/ui";
-import { Gauge, HourlyChart, Sparkbars } from "@/components/charts";
-import { VisitList } from "@/components/visit-list";
-import { date, tl, todayISO, addDays } from "@/lib/format";
+import { date, todayISO, addDays } from "@/lib/format";
 import { HOURS, hourlyPresence, ist, startOfDayISO } from "@/lib/time";
-import { decideFreeze } from "./uyeler/actions";
-import { MemberLink, QuickTrigger } from "@/components/quick";
+import { DashboardView, type DashData } from "@/components/dashboard-view";
 
 export const dynamic = "force-dynamic";
 
-function greet() { const h = ist(new Date()).hour; return h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar"; }
+const greet = () => { const h = ist(new Date()).hour; return h < 6 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar"; };
+const dayOf = (iso: string) => ist(new Date(iso)).day;
+const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
 export default async function Bugun() {
   const supabase = await createClient();
   const today = todayISO();
-  const from28 = startOfDayISO(addDays(today, -28));
   const now = new Date();
+  const from28 = startOfDayISO(addDays(today, -28));
+  const from30 = startOfDayISO(addDays(today, -29));
+  const monthStart = `${today.slice(0, 8)}01`;
+  const memFrom = startOfDayISO(monthStart < addDays(today, -13) ? monthStart : addDays(today, -13));
   const yNow = new Date(now.getTime() - 864e5).toISOString();
-  const [me, occ, visits, entries, entriesY, sales, active, ending, freezeReqs, runs, hist, ads, overdue, newLeads, shift] = await Promise.all([
-    currentStaff(), getOccupancy(), recentVisits(7),
+
+  const [me, occ, visits, entries, entriesY, active, ending, freezeReqs, runs, hist, overdue, newLeads, shift, ms30, sales30, members] = await Promise.all([
+    currentStaff(), getOccupancy(), recentVisits(8),
     supabase.from("visits").select("id", { count: "exact", head: true }).gte("checked_in_at", startOfDayISO(today)),
     supabase.from("visits").select("id", { count: "exact", head: true }).gte("checked_in_at", startOfDayISO(addDays(today, -1))).lte("checked_in_at", yNow),
-    supabase.from("memberships").select("id, total, packages(name)").gte("created_at", startOfDayISO(today)).neq("status", "refunded"),
     supabase.from("member_overview").select("id", { count: "exact", head: true }).in("display_status", ["Aktif", "Bitiyor", "Donduruldu"]),
     supabase.from("member_overview").select("id, full_name, package_name, ends_on, days_left, phone").eq("display_status", "Bitiyor").lte("ends_on", addDays(today, 3)).order("ends_on"),
     supabase.from("freezes").select("id, starts_on, ends_on, memberships(members!memberships_member_id_fkey(full_name))").eq("status", "requested"),
     supabase.from("checklist_runs").select("kind, items").eq("run_date", today),
     supabase.from("visits").select("checked_in_at, checked_out_at").gte("checked_in_at", from28).limit(20000),
-    supabase.from("sales").select("total").eq("status", "completed").gte("created_at", startOfDayISO(today)),
     supabase.from("payment_plans").select("amount").is("paid_at", null).lt("due_on", today),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase.from("cash_shifts").select("id, opened_at").is("closed_at", null).maybeSingle(),
+    supabase.from("cash_shifts").select("id").is("closed_at", null).maybeSingle(),
+    supabase.from("memberships").select("total, created_at, packages(kind)").gte("created_at", from30).neq("status", "refunded").limit(10000),
+    supabase.from("sales").select("total, created_at").eq("status", "completed").gte("created_at", from30).limit(20000),
+    supabase.from("members").select("created_at").gte("created_at", memFrom).limit(5000),
   ]);
-  const adTotal = (ads.data ?? []).reduce((a, x) => a + Number(x.total), 0);
-  const overdueSum = (overdue.data ?? []).reduce((a, x) => a + Number(x.amount), 0);
 
-  const nowP = ist(now);
+  const days14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
   const all = hist.data ?? [];
-  const todayHourly = hourlyPresence(all, today);
-  const sameDays = [7, 14, 21, 28].map((d) => addDays(today, -d));
-  const avgHourly = HOURS.map((_, i) => sameDays.reduce((s, d) => s + hourlyPresence(all.filter((v) => ist(new Date(v.checked_in_at)).day === d), d)[i], 0) / sameDays.length);
-  const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => all.filter((v) => ist(new Date(v.checked_in_at)).day === d).length);
-  const saleTotal = (sales.data ?? []).reduce((s, x) => s + Number(x.total), 0) + adTotal;
-  const saleNames = (sales.data ?? []).map((s) => (s.packages as unknown as { name: string } | null)?.name).filter(Boolean) as string[];
+  const byDay = new Map<string, typeof all>();
+  for (const v of all) { const k = dayOf(v.checked_in_at); byDay.set(k, [...(byDay.get(k) ?? []), v]); }
+
+  // Saatlik doluluk ve en yoğun saat (son 4 haftanın aynı günü)
+  const nowP = ist(now);
+  const todayHourly = hourlyPresence(byDay.get(today) ?? [], today);
+  const same = [7, 14, 21, 28].map((k) => addDays(today, -k));
+  const avgHourly = HOURS.map((_, i) => same.reduce((s, dd) => s + hourlyPresence(byDay.get(dd) ?? [], dd)[i], 0) / same.length);
+  const peak = Math.max(...avgHourly);
+  const peakHour = peak > 0 ? HOURS[avgHourly.indexOf(peak)] : null;
+
+  // Kalış süresi (çıkış yapılmış ziyaretler)
+  const stayOf = (dd: string) => { const c = (byDay.get(dd) ?? []).filter((v) => v.checked_out_at); return c.length ? Math.round(sum(c.map((v) => (new Date(v.checked_out_at!).getTime() - new Date(v.checked_in_at).getTime()) / 6e4)) / c.length) : 0; };
+  const stay14 = days14.map(stayOf);
+  const stayPast = stay14.slice(0, -1).filter(Boolean);
+  const stayAvg = stayPast.length ? Math.round(sum(stayPast) / stayPast.length) : 0;
+
+  // Ciro: paket (üyelik, kart, kulüp, dolap) + adisyon
+  type M = { total: number | string; created_at: string; packages: { kind: string } | null };
+  const ms = (ms30.data ?? []) as unknown as M[];
+  const ss = sales30.data ?? [];
+  const pkgBy = new Map<string, number>(), adBy = new Map<string, number>();
+  ms.forEach((m) => pkgBy.set(dayOf(m.created_at), (pkgBy.get(dayOf(m.created_at)) ?? 0) + Number(m.total)));
+  ss.forEach((s) => adBy.set(dayOf(s.created_at), (adBy.get(dayOf(s.created_at)) ?? 0) + Number(s.total)));
+  const revDays = days14.map((dd) => ({ day: dd, label: date(dd, { day: "numeric", month: "short" }), paket: pkgBy.get(dd) ?? 0, adisyon: adBy.get(dd) ?? 0 }));
+  const rev14 = revDays.map((r) => r.paket + r.adisyon);
+  const revenue = rev14[13];
+  const past7 = rev14.slice(6, 13);
+  const avg7 = sum(past7) / 7;
+  const kindSum = (ks: string[]) => sum(ms.filter((m) => ks.includes(m.packages?.kind ?? "")).map((m) => Number(m.total)));
+  const mix = [
+    { label: "Üyelik", value: kindSum(["membership", "combo"]), color: "#2F5BFF" },
+    { label: "Tek giriş ve kart", value: kindSum(["single_entry"]), color: "#FFD23F" },
+    { label: "Deneme kulübü", value: kindSum(["club"]), color: "#5B3BB0" },
+    { label: "Adisyon", value: sum(ss.map((s) => Number(s.total))), color: "#0E8A5F" },
+    { label: "Dolap ve oda", value: kindSum(["locker", "room_hourly"]), color: "#B9BCC8" },
+  ].filter((p) => p.value > 0);
+
+  const mem = members.data ?? [];
+  const new14 = days14.map((dd) => mem.filter((m) => dayOf(m.created_at) === dd).length);
+  const newMonth = mem.filter((m) => dayOf(m.created_at) >= monthStart).length;
+
   const list = (k: "opening" | "closing") => { const it = (runs.data?.find((r) => r.kind === k)?.items as { done: boolean }[] | undefined) ?? []; return { done: it.filter((i) => i.done).length, total: k === "opening" ? 7 : 6 }; };
-  const open = list("opening"), close = list("closing");
-  const todoCount = (ending.data?.length ?? 0) + (freezeReqs.data?.length ?? 0) + (open.done < open.total ? 1 : 0) + (overdue.data?.length ? 1 : 0) + (newLeads.count ? 1 : 0) + (shift.data ? 0 : 1);
+  const saleCount = ms.filter((m) => dayOf(m.created_at) === today).length;
 
-  return (
-    <>
-      <PageHeader title={`${greet()}, ${me?.full_name.split(" ")[0] ?? ""}`} sub={date(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-        actions={<><QuickTrigger kind="new" icon="user">Yeni üye</QuickTrigger><QuickTrigger kind="sell" icon="wallet">Paket sat</QuickTrigger><LinkButton href="/kasa" variant="primary" icon={Ticket}>Tek giriş</LinkButton></>} />
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="flex-row items-center gap-5">
-          <Gauge pct={occ.pct} label={`Doluluk yüzde ${occ.pct}`} />
-          <div className="flex flex-1 flex-col gap-2">
-            <span className="text-[13px] font-medium text-muted">Şu an içeride</span>
-            <span className="tnum text-[28px] font-semibold leading-none">{occ.inside}<span className="text-[15px] font-medium text-subtle"> / {occ.total}</span></span>
-            <div className="flex flex-col gap-1.5 text-[12px] text-muted">
-              <div className="flex justify-between"><span>Odak</span><span className="tnum font-semibold text-ink">{occ.odak}/{occ.capacity.odak}</span></div>
-              <Bar pct={(occ.odak / occ.capacity.odak) * 100} />
-              <div className="flex justify-between"><span>Meydan</span><span className="tnum font-semibold text-ink">{occ.meydan}/{occ.capacity.meydan}</span></div>
-              <Bar pct={(occ.meydan / Math.max(1, occ.capacity.meydan)) * 100} light />
-            </div>
-          </div>
-        </Card>
-        <Stat label="Bugünkü giriş" value={entries.count ?? 0} icon={DoorOpen} sub={<span className="flex items-center gap-2"><Delta value={(entries.count ?? 0) - (entriesY.count ?? 0)} /> dün bu saate göre</span>}>
-          <Sparkbars values={last7} label="Son 7 günün giriş sayıları" />
-        </Stat>
-        <Stat label="Bugünkü satış" value={tl(saleTotal)} icon={Wallet} tone="ok" sub={saleNames.length || adTotal ? `${saleNames.length} paket · adisyon ${tl(adTotal)}` : "Henüz satış yok"} />
-        <Stat label="Aktif üye" value={active.count ?? 0} icon={Users} tone="violet" sub={`3 gün içinde bitecek: ${ending.data?.length ?? 0}`} />
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardTitle icon={Activity} sub="Çubuk: bugün içeridekiler · çizgi: son 4 haftanın aynı günü"
-            right={<span className="flex items-center gap-3 text-[12px] text-muted"><span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-brand" />Bugün</span><span className="flex items-center gap-1.5"><i className="h-0.5 w-3 bg-night/60" />Ortalama</span></span>}>
-            Saatlik doluluk
-          </CardTitle>
-          <HourlyChart hours={HOURS} today={todayHourly} avg={avgHourly} capacity={occ.total} nowHour={nowP.hour} />
-        </Card>
-        <Card>
-          <CardTitle icon={ListChecks} right={todoCount ? <span className="tnum rounded-full bg-warn-tint px-2 py-0.5 text-[12px] font-semibold text-warn">{todoCount}</span> : null}>Yapılacaklar</CardTitle>
-          <div className="flex flex-col">
-            {[
-              !shift.data && { href: "/gun-sonu", icon: Vault, tone: "bg-bad-tint text-bad", t: "Kasa açılmadı", s: "Gün başı nakdiyle kasayı açın" },
-              overdue.data?.length && { href: "/tahsilatlar?g=gecikmis", icon: CalendarCheck2, tone: "bg-warn-tint text-warn", t: `${overdue.data.length} gecikmiş taksit`, s: `Toplam ${tl(overdueSum)}` },
-              newLeads.count && { href: "/on-kayitlar", icon: Inbox, tone: "bg-violet-tint text-violet", t: `${newLeads.count} yeni ön kayıt`, s: "Aranmayı bekliyor" },
-            ].filter(Boolean).map((x) => { const t = x as { href: string; icon: typeof Vault; tone: string; t: string; s: string }; return (
-              <Link key={t.href} href={t.href} className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-[#FAFAF8]">
-                <span className={`flex size-8 items-center justify-center rounded-lg ${t.tone}`}><t.icon size={16} aria-hidden="true" /></span>
-                <div className="flex flex-1 flex-col"><span className="text-[14px] font-semibold">{t.t}</span><span className="text-[12.5px] text-subtle">{t.s}</span></div>
-              </Link>); })}
-            {[["opening", "Açılış listesi", open], ["closing", "Kapanış listesi", close]].map(([k, label, s]) => {
-              const st = s as { done: number; total: number };
-              return (
-                <Link key={k as string} href="/kontrol" className="flex items-center gap-3 rounded-xl px-1 py-2.5 hover:bg-[#FAFAF8]">
-                  <span className={`flex size-8 items-center justify-center rounded-lg ${st.done === st.total ? "bg-ok-tint text-ok" : "bg-soft text-muted"}`}><CircleCheck size={16} aria-hidden="true" /></span>
-                  <div className="flex flex-1 flex-col gap-1"><span className="text-[14px] font-semibold">{label as string}</span><Bar pct={(st.done / st.total) * 100} /></div>
-                  <span className="tnum text-[13px] font-medium text-muted">{st.done}/{st.total}</span>
-                </Link>
-              );
-            })}
-            {ending.data?.map((m) => (
-              <div key={m.id} className="flex items-center gap-3 rounded-xl px-1 py-2.5">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-warn-tint text-warn"><CalendarClock size={16} aria-hidden="true" /></span>
-                <div className="flex min-w-0 flex-1 flex-col"><MemberLink id={m.id} className="truncate text-[14px] font-semibold hover:text-brand">{m.full_name}</MemberLink>
-                  <span className="text-[12.5px] text-subtle">{m.package_name} · {m.days_left === 0 ? "bugün bitiyor" : `${m.days_left} gün kaldı`}</span></div>
-                <a className="flex size-8 items-center justify-center rounded-lg border border-line text-ok hover:bg-ok-tint" target="_blank" rel="noreferrer" aria-label={`${m.full_name} için WhatsApp hatırlatması`}
-                  href={`https://wa.me/90${m.phone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Merhaba ${m.full_name.split(" ")[0]}, Pusula üyeliğin ${date(m.ends_on, { day: "numeric", month: "long" })} tarihinde bitiyor. Yenilemek için kasaya uğrayabilirsin.`)}`}><MessageCircle size={16} /></a>
-              </div>
-            ))}
-            {freezeReqs.data?.map((f) => (
-              <div key={f.id} className="flex items-center gap-3 rounded-xl px-1 py-2.5">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-brand-tint text-brand"><Snowflake size={16} aria-hidden="true" /></span>
-                <div className="flex min-w-0 flex-1 flex-col"><span className="truncate text-[14px] font-semibold">{(f.memberships as unknown as { members: { full_name: string } })?.members?.full_name}</span>
-                  <span className="text-[12.5px] text-subtle">Dondurma · {date(f.starts_on, { day: "numeric", month: "short" })}–{date(f.ends_on, { day: "numeric", month: "short" })}</span></div>
-                {(["reject", "approve"] as const).map((d) => (
-                  <form key={d} action={decideFreeze}><input type="hidden" name="id" value={f.id} /><input type="hidden" name="decision" value={d} />
-                    <button className={`rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold ${d === "approve" ? "bg-brand text-white" : "border border-line"}`}>{d === "approve" ? "Onayla" : "Reddet"}</button></form>
-                ))}
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
-          <CardTitle icon={DoorOpen} right={<Link href="/kasa" className="text-[13px] font-semibold text-brand hover:underline">Kasaya git →</Link>}>Son hareketler</CardTitle>
-          <VisitList visits={visits} />
-        </Card>
-        <Card>
-          <CardTitle icon={Coffee}>Hızlı işlemler</CardTitle>
-          <div className="grid grid-cols-2 gap-2.5">
-            {[["/kasa", "QR okut", Ticket], ["/adisyon", "Adisyon", ShoppingBasket], ["/uyeler/yeni", "Yeni üye", UserPlus], ["/paket-sat", "Paket sat", Wallet]].map(([href, label, Icon]) => {
-              const I = Icon as typeof Ticket;
-              return <Link key={href as string} href={href as string} className="flex flex-col gap-3 rounded-xl border border-line p-3.5 transition hover:border-brand/40 hover:bg-brand-tint/40"><I size={18} className="text-brand" aria-hidden="true" /><span className="text-[13.5px] font-semibold">{label as string}</span></Link>;
-            })}
-          </div>
-          {!visits.length && <Empty icon={Coffee} title="Sakin bir gün">İlk girişler geldikçe bu sayfa canlanır.</Empty>}
-        </Card>
-      </div>
-    </>
-  );
+  const d: DashData = {
+    firstName: me?.full_name.split(" ")[0] ?? "", greeting: greet(),
+    dateLabel: date(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    occ: { inside: occ.inside, total: occ.total, pct: occ.pct, odak: occ.odak, meydan: occ.meydan, capOdak: occ.capacity.odak, capMeydan: occ.capacity.meydan },
+    kpi: {
+      entries: entries.count ?? 0, entriesDelta: (entries.count ?? 0) - (entriesY.count ?? 0), entries14: days14.map((dd) => (byDay.get(dd) ?? []).length),
+      revenue, revenueVsAvg: avg7 > 0 ? Math.round(((revenue - avg7) / avg7) * 100) : null, rev14,
+      revNote: revenue ? `${saleCount} paket · adisyon ${new Intl.NumberFormat("tr-TR").format(adBy.get(today) ?? 0)} ₺ · 7 gün ortalamasına göre` : "Henüz satış yok · son 14 gün",
+      active: active.count ?? 0, newMonth, new14, endingSoon: ending.data?.length ?? 0,
+      stay: stay14[13] || 0, stayVsAvg: stay14[13] && stayAvg ? stay14[13] - stayAvg : null, stay14,
+    },
+    hourly: { hours: HOURS, today: todayHourly, avg: avgHourly, nowHour: nowP.hour, peakHour },
+    revDays, rev14Total: sum(rev14), mix, mixTotal: sum(mix.map((p) => p.value)),
+    todo: {
+      shiftOpen: !!shift.data, overdue: { count: overdue.data?.length ?? 0, sum: sum((overdue.data ?? []).map((x) => Number(x.amount))) },
+      leads: newLeads.count ?? 0, open: list("opening"), close: list("closing"),
+    },
+    ending: ending.data ?? [],
+    freezes: (freezeReqs.data ?? []).map((f) => ({ id: f.id, starts_on: f.starts_on, ends_on: f.ends_on, name: (f.memberships as unknown as { members: { full_name: string } } | null)?.members?.full_name ?? "Üye" })),
+    visits,
+  };
+  return <DashboardView d={d} />;
 }
