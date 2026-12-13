@@ -62,3 +62,30 @@ export async function viewPost(slug: string) {
 export async function likePost(slug: string, on: boolean): Promise<number | null> {
   try { return await rpc<number>("web_post_like", { p_slug: slug, p_on: on }, false); } catch { return null; }
 }
+
+export type ExamRegState = { ok?: boolean; error?: string; duplicate?: boolean; remaining?: number | null } | null;
+export async function registerExam(_: ExamRegState, f: FormData): Promise<ExamRegState> {
+  if (f.get("website")) return { ok: true };
+  try {
+    const r = await rpc<{ ok: boolean; duplicate?: boolean; remaining?: number | null }>("web_register_exam", {
+      p_exam: String(f.get("exam") ?? ""), p_name: String(f.get("name") ?? ""), p_phone: String(f.get("phone") ?? ""),
+      p_grade: String(f.get("grade") ?? "") || null, p_kvkk: f.get("kvkk") === "on",
+    }, false);
+    revalidateTag("site");
+    return { ok: true, duplicate: r.duplicate, remaining: r.remaining ?? null };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
+export async function digitalLead(_: FormState, f: FormData): Promise<FormState> {
+  if (f.get("website")) return { ok: true };
+  const product = String(f.get("product") ?? "").slice(0, 60);
+  const exam = String(f.get("exam") ?? "");
+  try {
+    const r = await rpc<{ ok: boolean; duplicate?: boolean }>("submit_lead", {
+      p_name: String(f.get("name") ?? ""), p_phone: String(f.get("phone") ?? ""), p_exam: exam || null,
+      p_interest: `Dijital paket: ${product}`, p_guardian: null, p_source: "web", p_kvkk: f.get("kvkk") === "on",
+    }, false);
+    await rpc("web_track", { p_kind: "lead", p_path: "/dijital-paketler", p_ref: product }, false).catch(() => null);
+    return { ok: true, duplicate: r.duplicate };
+  } catch (e) { return { error: (e as Error).message }; }
+}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { BarChart3, BellRing, BookOpen, GraduationCap, Laptop, Library, CalendarClock, Clock, CreditCard, GlassWater, MapPin, MessageCircle, Phone, QrCode, ShieldCheck, Smartphone, Trophy, UtensilsCrossed, VolumeX } from "lucide-react";
-import { getSite } from "@/lib/data";
+import { getDigital, getExams, getSite } from "@/lib/data";
 import { hm, telLink, tl, waLink } from "@/lib/format";
 import { CountUp, Hero, type Fact, MiniSeats, PriceSwitch, ScrollWords, SpaceCarousel } from "@/components/home";
 import { Faq } from "@/components/faq";
@@ -11,6 +11,8 @@ import { PostCard } from "@/components/post-card";
 import { Item, Reveal, Stagger } from "@/components/reveal";
 import { Btn, More, SectionHead, Wrap } from "@/components/ui";
 import { Hl } from "@/components/compass";
+import { DigitalGrid } from "@/components/digital";
+import { UpcomingExams } from "@/components/exam-calendar";
 
 export const revalidate = 300;
 
@@ -22,8 +24,10 @@ const AUDIENCE = [
 ];
 
 export default async function Home() {
-  const d = await getSite();
+  const [d, exams, digital] = await Promise.all([getSite(), getExams(), getDigital()]);
   const s = d.site;
+  const todayTR = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  const nextExams = exams.filter((e) => e.date >= todayTR && e.status === "planned").slice(0, 3);
   const cap = d.capacity ?? { odak: 25, meydan: 14 };
   const locker = d.packages.find((p) => p.kind === "locker");
   const photocopy = d.menu.find((m) => m.category === "fotokopi");
@@ -183,9 +187,20 @@ export default async function Home() {
             {s.deneme?.single_price && <Row a="Tek deneme" b={tl(s.deneme.single_price)} c="Net sonucu ve Ardahan içi sıralama" />}
             {club.map((p) => <Row key={p.code} a={p.name} b={tl(p.price)} c={p.blurb ?? (p.kind === "combo" ? "Yıllık giriş + sezonluk kulüp" : "Eylül–Haziran, analiz karnesi ve gelişim grafiği")} />)}
           </Reveal>
-          <Reveal className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4"><Btn href="/deneme-kulubu" kind="yellow" big>Deneme Kulübü</Btn><More href="/#onkayit" light>Yerini ayır</More></Reveal>
+          {nextExams.length > 0 && <Reveal className="flex w-full flex-col gap-5"><h3 className="text-center text-[15px] font-semibold uppercase tracking-[0.12em] text-white/50">Yaklaşan denemeler</h3><UpcomingExams exams={nextExams} dark /></Reveal>}
+          <Reveal className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4"><Btn href="/deneme-takvimi" kind="yellow" big>Deneme takvimi</Btn><More href="/deneme-kulubu" light>Deneme Kulübü</More></Reveal>
         </Wrap>
       </section>
+
+      {/* DİJİTAL PAKETLER */}
+      {digital.length > 0 && (
+        <section id="dijital" className="py-28 sm:py-36">
+          <Wrap className="flex flex-col gap-12">
+            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead deg={160} eyebrow="Dijital paketler" title={<>Masan burada, <Hl>dersin cebinde.</Hl></>} lead={`${digital.map((x) => x.name).join(" ve ")} paketleri Pusula'da: kuruma özel fiyat, kitap teslimi ve çalışacak sessiz bir masa.`} /><More href="/dijital-paketler">Ayrıntılar</More></Reveal>
+            <Reveal><DigitalGrid items={digital} compact /></Reveal>
+          </Wrap>
+        </section>
+      )}
 
       {/* ETKİNLİKLER */}
       {d.events.length > 0 && (

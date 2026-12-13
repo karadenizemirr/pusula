@@ -9,11 +9,11 @@ const NAV = [
   { href: "/#alanlar", label: "Salon" },
   { href: "/#fiyatlar", label: "Fiyatlar" },
   { href: "/rezervasyon", label: "Rezervasyon" },
-  { href: "/deneme-kulubu", label: "Deneme Kulübü" },
+  { href: "/deneme-takvimi", label: "Denemeler" },
   { href: "/etkinlikler", label: "Etkinlikler" },
   { href: "/blog", label: "Blog" },
 ];
-const MORE = [{ href: "/menu", label: "Menü" }, { href: "/etkinlikler#duyurular", label: "Duyurular" }, { href: "/#sss", label: "Sık sorulanlar" }];
+const MORE = [{ href: "/deneme-kulubu", label: "Deneme Kulübü" }, { href: "/dijital-paketler", label: "Dijital paketler" }, { href: "/menu", label: "Menü" }, { href: "/etkinlikler#duyurular", label: "Duyurular" }, { href: "/#sss", label: "Sık sorulanlar" }];
 const ease = [0.22, 1, 0.36, 1] as const;
 const cap = (t: string) => t.toLocaleLowerCase("tr").replace(/^./, (c) => c.toLocaleUpperCase("tr"));
 const Arrow = ({ s = 8 }: { s?: number }) => <svg viewBox="0 0 77.88 75" width={s} height={s * 0.96} aria-hidden="true"><polygon points="38.94,0 77.88,75 51.92,75 38.94,46.15 25.96,75 0,75" fill="#FFD23F" /></svg>;

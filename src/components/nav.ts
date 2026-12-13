@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, ScanLine, Users, CalendarClock, Lock, ListChecks, Package, BarChart3, Settings,
   ShoppingBasket, Inbox, Receipt, CalendarCheck2, Vault, Coffee, Calculator, TrendingUp, Boxes, UserCog, ScrollText,
-  Megaphone, CalendarHeart, Trophy, Globe, Newspaper, HelpCircle, Images, Tags, Armchair, type LucideIcon,
+  Megaphone, CalendarHeart, CalendarRange, Trophy, Globe, Newspaper, HelpCircle, Images, Tags, Armchair, Laptop, type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; keys?: string; admin?: boolean };
@@ -28,7 +28,8 @@ export const GROUPS: NavGroup[] = [
   { title: "Müşteri", items: [
     { href: "/on-kayitlar", label: "Ön kayıtlar", icon: Inbox, keys: "aday lead form site" },
     { href: "/mesajlar", label: "Mesajlar", icon: Megaphone, keys: "whatsapp sms şablon" },
-    { href: "/etkinlikler", label: "Etkinlikler", icon: CalendarHeart, keys: "deneme söyleşi kayıt" },
+    { href: "/denemeler", label: "Deneme takvimi", icon: CalendarRange, keys: "deneme sınav tyt ayt lgs kpss yayın takvim" },
+    { href: "/etkinlikler", label: "Etkinlikler", icon: CalendarHeart, keys: "söyleşi kayıt etkinlik" },
     { href: "/siralama", label: "Sıralama", icon: Trophy, keys: "liderlik çalışma süresi" },
   ] },
   { title: "Mekân", items: [
@@ -43,6 +44,7 @@ export const GROUPS: NavGroup[] = [
     { href: "/web/sss", label: "SSS", icon: HelpCircle, keys: "soru cevap" },
     { href: "/web/galeri", label: "Galeri", icon: Images, keys: "fotoğraf görsel" },
     { href: "/web/paketler", label: "Fiyat ve menü", icon: Tags, keys: "site fiyat" },
+    { href: "/web/dijital", label: "Dijital paketler", icon: Laptop, keys: "kunduz all star üçdörtbeş dijital ürün logo" },
   ] },
   { title: "Yönetim", items: [
     { href: "/paketler", label: "Paketler", icon: Package, keys: "fiyat üyelik tanımla" },

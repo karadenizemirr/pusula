@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { getSite } from "@/lib/data";
+import { getExams, getSite } from "@/lib/data";
+import { UpcomingExams } from "@/components/exam-calendar";
 import { tl, waLink } from "@/lib/format";
 import { ReportCard } from "@/components/report-card";
 import { Item, Reveal, Stagger } from "@/components/reveal";
-import { Btn, SectionHead, Wrap } from "@/components/ui";
+import { Btn, More, SectionHead, Wrap } from "@/components/ui";
 
 export const revalidate = 300;
 export const metadata: Metadata = { title: "Deneme Kulübü", description: "Gerçek sınav saatinde, gözetmenli salonda YKS ve LGS denemesi. 48 saatte analiz karnesi.", alternates: { canonical: "/deneme-kulubu" } };
 
 export default async function DenemeKulubu() {
-  const d = await getSite();
+  const [d, exams] = await Promise.all([getSite(), getExams()]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+  const next = exams.filter((e) => e.date >= today && e.status === "planned").slice(0, 6);
   const s = d.site;
   const dn = s.deneme ?? {};
   const club = d.packages.filter((p) => ["club", "combo"].includes(p.kind));
@@ -34,6 +37,10 @@ export default async function DenemeKulubu() {
 
       <section className="py-24">
         <Wrap className="flex flex-col gap-10">
+          {next.length > 0 ? (<>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6"><SectionHead eyebrow="Takvim" title="Yaklaşan denemeler." lead="Yayın, tarih ve sınıf bilgisiyle; kartı seç, yerini ayır." /><More href="/deneme-takvimi">Tüm takvim</More></Reveal>
+            <Reveal><UpcomingExams exams={next} /></Reveal>
+          </>) : (<>
           <Reveal><SectionHead eyebrow="Takvim" title="Ayda 4 deneme." lead={`YKS için her pazar TYT${dn.tyt ? ` (${dn.tyt})` : ""}, ayın iki pazarı ek olarak AYT. LGS için her cumartesi${dn.lgs ? ` (${dn.lgs})` : ""}. Örnek aylık takvim:`} /></Reveal>
           <Reveal className="overflow-x-auto rounded-[28px] bg-paper">
             <table className="w-full min-w-[540px] border-collapse text-[16px]">
@@ -41,6 +48,7 @@ export default async function DenemeKulubu() {
               <tbody>{weeks.map(([a, b, c]) => <tr key={a} className="border-t border-line"><td className="px-5 py-4 font-semibold">{a}</td><td className="px-5 py-4">{b}</td><td className="px-5 py-4">{c}</td></tr>)}</tbody>
             </table>
           </Reveal>
+          </>)}
         </Wrap>
       </section>
 

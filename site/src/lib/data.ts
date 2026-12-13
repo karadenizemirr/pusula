@@ -20,6 +20,13 @@ export type SiteData = {
   leaderboard: { name: string; exam: string | null; minutes: number }[];
 };
 
+export type SiteExam = {
+  id: string; title: string | null; type: "TYT" | "AYT" | "YDT" | "LGS" | "KPSS" | "ARA"; grades: string[]; date: string; time: string; duration: number;
+  hall: "meydan" | "odak" | "ikisi"; fee: number | null; capacity: number | null; status: "planned" | "done" | "cancelled"; note: string | null;
+  open: boolean; registered: number; publisher: { name: string; logo: string | null; website: string | null } | null;
+};
+export type Digital = { slug: string; name: string; tagline: string | null; description: string | null; logo: string | null; color: string; audience: string[]; features: string[]; price: number | null; price_note: string | null; website: string | null };
+
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
@@ -33,6 +40,8 @@ export async function rpc<T>(fn: string, body: object = {}, cache = true): Promi
     if (fn === "site_post") { const p = posts.find((x) => x.slug === (body as { p_slug: string }).p_slug); return (p ? { ...p, event: all.events?.[0] ?? null, related: posts.filter((x) => x.kind === p.kind && x.slug !== p.slug).slice(0, 3) } : null) as T; }
     if (fn === "site_events") return { upcoming: all.events ?? [], past: all.past_events ?? [], news: posts.filter((p) => p.kind === "duyuru") } as T;
     if (fn === "site_seat_map" && all.seat_map) return all.seat_map as T;
+    if (fn === "site_exams") return (all.exams ?? []) as T;
+    if (fn === "site_digital") return (all.digital ?? []) as T;
     return { ok: true } as T;
   }
   const res = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
@@ -50,3 +59,5 @@ export const getSite = () => rpc<SiteData>("site_data");
 export const getPosts = (kind?: "blog" | "duyuru") => rpc<PostLite[]>("site_posts", { p_kind: kind ?? null });
 export const getEvents = () => rpc<EventsData>("site_events");
 export const getPost = (slug: string) => rpc<Post | null>("site_post", { p_slug: slug });
+export const getExams = () => rpc<SiteExam[]>("site_exams").catch(() => [] as SiteExam[]);
+export const getDigital = () => rpc<Digital[]>("site_digital").catch(() => [] as Digital[]);
