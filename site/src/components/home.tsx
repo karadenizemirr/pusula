@@ -33,11 +33,11 @@ function Float({ children, className = "", d = 0, y = 6 }: { children: React.Rea
     </motion.div>
   );
 }
-function Tile({ src, alt, className = "", priority, zoom }: { src: string; alt: string; className?: string; priority?: boolean; zoom?: boolean }) {
+function Tile({ src, alt, className = "", priority, zoom, pos }: { src: string; alt: string; className?: string; priority?: boolean; zoom?: boolean; pos?: string }) {
   return (
     <div className={`overflow-hidden rounded-[22px] bg-paper sm:rounded-[28px] ${className}`}>
       <motion.div className="absolute inset-0" initial={{ scale: zoom ? 1.12 : 1.04 }} animate={{ scale: 1 }} transition={{ duration: zoom ? 9 : 2, ease: "easeOut" }}>
-        <Image src={src} alt={alt} fill priority={priority} sizes="(max-width: 640px) 100vw, 760px" className="object-cover" />
+        <Image src={src} alt={alt} fill priority={priority} sizes="(max-width: 640px) 100vw, 760px" quality={90} className="object-cover" style={pos ? { objectPosition: pos } : undefined} />
       </motion.div>
     </div>
   );
@@ -85,7 +85,7 @@ export function Hero({ title, sub, opening, facts, banner }: HeroP) {
       <motion.div ref={stage} style={{ scale }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.3 }} className="relative mx-auto max-w-[1240px] px-3 sm:px-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[600px] lg:grid-cols-[1.75fr_1fr] lg:grid-rows-2">
           <div className="relative col-span-2 aspect-[4/3.4] sm:aspect-[16/9] lg:col-span-1 lg:row-span-2 lg:aspect-auto">
-            <Tile src="/img/giris.webp" alt="Pusula girişi: kahve barı, sarı sarkıt lambalar ve Pusula tabelası" className="absolute inset-0" priority zoom />
+            <Tile src="/img/giris.webp" alt="Pusula girişi: kahve barı, sarı sarkıt lambalar ve Pusula tabelası" className="absolute inset-0" priority zoom pos="68% 50%" />
             <Float d={0.9} className="left-3 top-3 sm:left-6 sm:top-6">
               <div className="flex items-center gap-3 rounded-2xl bg-white/95 py-2.5 pl-2.5 pr-4 text-left shadow-[0_12px_32px_-8px_rgba(23,24,28,0.28)] backdrop-blur">
                 <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-[13px] font-bold text-ink">O7</span>
@@ -112,7 +112,7 @@ export function Hero({ title, sub, opening, facts, banner }: HeroP) {
             </Float>
           </div>
         </div>
-        <p className="pt-3 text-right text-[12px] text-subtle">Görseller iç mekân tasarım çizimidir.</p>
+        <p className="pt-3 text-right text-[12px] text-subtle">Görseller açılış öncesi iç mekân canlandırmasıdır.</p>
       </motion.div>
 
       {facts.length > 0 && (
@@ -180,7 +180,7 @@ const SPACES = [
   { e: "Odak Salonu", t: "Konuşma yok. Sadece sen ve hedefin.", img: "/img/odak-2.webp", c: ["Bölmeli masa", "Priz ve lamba", "Kapaklı içecek"] },
   { e: "Meydan", t: "Arkadaşınla soru çöz, fikir tartış.", img: "/img/meydan.webp", c: ["Alçak sesle sohbet", "Yuvarlak ve uzun masalar"] },
   { e: "Kahve barı", t: "Mola burada. Her girişte ikram.", img: "/img/bar.webp", c: ["Çay, filtre kahve, latte", "Üyeye özel fiyat"] },
-  { e: "Kırtasiye", t: "Dosyanı gönder, çıkışta al.", img: "/img/giris.webp", c: ["Fotokopi ve baskı", "Spiral cilt, optik form"] },
+  { e: "Kırtasiye", t: "Dosyanı gönder, çıkışta al.", img: "/img/kirtasiye.webp", c: ["Fotokopi ve baskı", "Spiral cilt, optik form"] },
 ];
 export function SpaceCarousel({ odak, meydan }: { odak: number; meydan: number }) {
   const sc = useRef<HTMLDivElement>(null);
@@ -194,7 +194,7 @@ export function SpaceCarousel({ odak, meydan }: { odak: number; meydan: number }
         {SPACES.map((s, i) => (
           <motion.article key={s.e} initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease, delay: i * 0.08 }}
             className="group relative h-[500px] w-[300px] shrink-0 snap-start overflow-hidden rounded-[28px] bg-night text-white sm:h-[560px] sm:w-[400px]">
-            <Image src={s.img} alt={s.e} fill sizes="400px" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+            <Image src={s.img} alt={s.e} fill sizes="(max-width: 640px) 90vw, 560px" quality={90} className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/0 to-black/50" />
             <div className="relative flex h-full flex-col justify-between p-7">
               <div className="flex flex-col gap-2">

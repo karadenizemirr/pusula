@@ -85,7 +85,7 @@ export default async function Home() {
           <Reveal><SectionHead deg={45} eyebrow="Neden Pusula" title={<>Odaklanmak için <Hl>her şey.</Hl></>} /></Reveal>
           <Stagger className="grid gap-5 md:auto-rows-[minmax(380px,auto)] md:grid-cols-3">
             <Item className="relative min-h-[360px] overflow-hidden rounded-[28px] bg-night text-white md:col-span-2">
-              <Image src="/img/odak-2.webp" alt="" fill sizes="(max-width: 768px) 100vw, 740px" className="object-cover opacity-80" />
+              <Image src="/img/odak-2.webp" alt="" fill sizes="(max-width: 768px) 100vw, 740px" quality={90} className="object-cover opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/30 to-transparent" />
               <div className="relative flex flex-col gap-2 p-8 sm:p-10">
                 <span className="text-[15px] font-semibold text-white/70">Odak Salonu</span>
@@ -124,7 +124,7 @@ export default async function Home() {
               <More href="/deneme-kulubu" light className="relative z-20">Kulübü incele</More>
             </Item>
             <Item className="relative min-h-[360px] overflow-hidden rounded-[28px] bg-night text-white">
-              <Image src="/img/bar.webp" alt="" fill sizes="(max-width: 768px) 100vw, 370px" className="object-cover" />
+              <Image src="/img/bar.webp" alt="" fill sizes="(max-width: 768px) 100vw, 370px" quality={90} className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-8 sm:p-10">
                 <span className="text-[15px] font-semibold text-white/70">Kahve barı</span>

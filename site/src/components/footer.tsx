@@ -17,7 +17,7 @@ export function Footer({ site }: { site?: Site }) {
   return (
     <footer className="bg-paper">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-8 px-5 pb-8 sm:px-8"><div className="border-t border-line" />
-        <p className="border-b border-line pb-5 text-[12px] leading-relaxed text-subtle">Fiyatlara KDV dahildir. Pusula bir çalışma alanıdır; ders ya da özel öğretim hizmeti verilmez. Mekân görselleri 3D tasarım çalışmasıdır.</p>
+        <p className="border-b border-line pb-5 text-[12px] leading-relaxed text-subtle">Fiyatlara KDV dahildir. Pusula bir çalışma alanıdır; ders ya da özel öğretim hizmeti verilmez. Mekân görselleri açılış öncesi tasarım canlandırmasıdır.</p>
         <div className="flex flex-wrap gap-x-12 gap-y-8">
           {col("Pusula", [["Salon", "/#alanlar"], ["Fiyatlar", "/#fiyatlar"], ["Masa rezervasyonu", "/rezervasyon"], ["Menü", "/menu"]])}
           {col("Topluluk", [["Deneme Kulübü", "/deneme-kulubu"], ["Deneme takvimi", "/deneme-takvimi"], ["Dijital paketler", "/dijital-paketler"], ["Etkinlikler", "/etkinlikler"], ["Duyurular", "/etkinlikler#duyurular"], ["Blog", "/blog"], ["Sık sorulanlar", "/#sss"]])}
