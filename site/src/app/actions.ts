@@ -89,3 +89,26 @@ export async function digitalLead(_: FormState, f: FormData): Promise<FormState>
     return { ok: true, duplicate: r.duplicate };
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+export async function loadRooms(date: string): Promise<import("@/lib/data").SiteRooms | null> {
+  const { getRooms } = await import("@/lib/data");
+  return getRooms(date);
+}
+
+export type RoomState = { ok?: boolean; error?: string; code?: string; room?: string; price?: number; member_price?: boolean } | null;
+export async function bookRoomWeb(_: RoomState, f: FormData): Promise<RoomState> {
+  if (f.get("website")) return { ok: true };
+  try {
+    const r = await rpc<{ ok: boolean; code: string; room: string; price: number; member_price: boolean }>("web_book_room", {
+      p_room: String(f.get("room") ?? ""), p_date: String(f.get("date") ?? ""), p_hour: Number(f.get("hour")), p_hours: Number(f.get("hours")),
+      p_name: String(f.get("name") ?? ""), p_phone: String(f.get("phone") ?? ""), p_guests: Number(f.get("guests") || 1), p_kvkk: f.get("kvkk") === "on",
+    }, false);
+    return { ok: true, code: r.code, room: r.room, price: Number(r.price), member_price: r.member_price };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
+export type RoomLookup = { code: string; room: string; status: string; price: number; date: string; from: string; to: string };
+export async function lookupRoom(code: string, phone: string, cancel = false): Promise<RoomLookup | { error: string }> {
+  try { return await rpc<RoomLookup>("web_room_booking", { p_code: code, p_phone: phone, p_cancel: cancel }, false); }
+  catch (e) { return { error: (e as Error).message }; }
+}

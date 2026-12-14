@@ -35,7 +35,7 @@ export const GROUPS: NavGroup[] = [
   { title: "Mekân", items: [
     { href: "/stok", label: "Stok", icon: Boxes, keys: "envanter sayım" },
     { href: "/dolaplar", label: "Dolaplar", icon: Lock, keys: "dolap kilit" },
-    { href: "/rezervasyonlar", label: "Rota odası", icon: CalendarClock, keys: "oda rezervasyon" },
+    { href: "/rezervasyonlar", label: "Odalar", icon: CalendarClock, keys: "oda rezervasyon kapsül rota saatlik kiralama" },
     { href: "/kontrol", label: "Kontrol listesi", icon: ListChecks, keys: "açılış kapanış temizlik" },
   ] },
   { title: "Web sitesi", items: [

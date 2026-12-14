@@ -25,6 +25,8 @@ export type SiteExam = {
   hall: "meydan" | "odak" | "ikisi"; fee: number | null; capacity: number | null; status: "planned" | "done" | "cancelled"; note: string | null;
   open: boolean; registered: number; publisher: { name: string; logo: string | null; website: string | null } | null;
 };
+export type SiteRoom = { code: string; name: string; kind: "kapsul" | "rota"; capacity: number; area: number | null; features: string[]; price: number; member_price: number | null; busy: { from: number; to: number }[] };
+export type SiteRooms = { open: boolean; opens_on: string | null; date: string; now: string; days: number; first: number; last: number; max_hours: number; rooms: SiteRoom[] };
 export type Digital = { slug: string; name: string; tagline: string | null; description: string | null; logo: string | null; color: string; audience: string[]; features: string[]; price: number | null; price_note: string | null; website: string | null };
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -42,6 +44,7 @@ export async function rpc<T>(fn: string, body: object = {}, cache = true): Promi
     if (fn === "site_seat_map" && all.seat_map) return all.seat_map as T;
     if (fn === "site_exams") return (all.exams ?? []) as T;
     if (fn === "site_digital") return (all.digital ?? []) as T;
+    if (fn === "site_rooms" && all.rooms) return { ...all.rooms, date: (body as { p_date?: string }).p_date ?? all.rooms.date } as T;
     return { ok: true } as T;
   }
   const res = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
@@ -61,3 +64,4 @@ export const getEvents = () => rpc<EventsData>("site_events");
 export const getPost = (slug: string) => rpc<Post | null>("site_post", { p_slug: slug });
 export const getExams = () => rpc<SiteExam[]>("site_exams").catch(() => [] as SiteExam[]);
 export const getDigital = () => rpc<Digital[]>("site_digital").catch(() => [] as Digital[]);
+export const getRooms = (date: string | null = null) => rpc<SiteRooms>("site_rooms", { p_date: date }, false).catch(() => null);

@@ -178,7 +178,7 @@ export function MiniSeats() {
 /* ───────── ALAN KARUSELİ ───────── */
 const SPACES = [
   { e: "Odak Salonu", t: "Konuşma yok. Sadece sen ve hedefin.", img: "/img/odak-2.webp", c: ["Bölmeli masa", "Priz ve lamba", "Kapaklı içecek"] },
-  { e: "Meydan", t: "Arkadaşınla soru çöz, fikir tartış.", img: "/img/meydan.webp", c: ["Alçak sesle sohbet", "Yuvarlak ve uzun masalar"] },
+  { e: "Meydan", t: "Arkadaşınla soru çöz, fikir tartış.", img: "/img/meydan.webp", c: ["Alçak sesle sohbet", "İkili masalar"] },
   { e: "Kahve barı", t: "Mola burada. Her girişte ikram.", img: "/img/bar.webp", c: ["Çay, filtre kahve, latte", "Üyeye özel fiyat"] },
   { e: "Kırtasiye", t: "Dosyanı gönder, çıkışta al.", img: "/img/kirtasiye.webp", c: ["Fotokopi ve baskı", "Spiral cilt, optik form"] },
 ];
@@ -220,11 +220,12 @@ export function SpaceCarousel({ odak, meydan }: { odak: number; meydan: number }
 /* ───────── FİYATLAR ───────── */
 /** Fiyat kartından forma paket aktarır */
 export const pickPackage = (name: string) => window.dispatchEvent(new CustomEvent("pusula:paket", { detail: name }));
-const per = (p: Pkg) => p.kind === "single_entry" ? "Kapanışa kadar" : p.duration_days === 30 ? "30 gün" : p.duration_days === 365 ? "12 ay" : p.duration_days ? `${p.duration_days} gün` : "";
+const per = (p: Pkg) => p.kind === "room_hourly" ? "Saatlik · kapalı oda" : p.kind === "single_entry" ? "Kapanışa kadar" : p.duration_days === 30 ? "30 gün" : p.duration_days === 365 ? "12 ay" : p.duration_days ? `${p.duration_days} gün` : "";
 export function PriceSwitch({ packages }: { packages: Pkg[] }) {
   const groups = [
     { k: "uyelik", l: "Üyelik", items: packages.filter((p) => p.kind === "membership") },
     { k: "giris", l: "Giriş", items: packages.filter((p) => p.kind === "single_entry") },
+    { k: "oda", l: "Oda", items: packages.filter((p) => p.kind === "room_hourly") },
   ].filter((g) => g.items.length);
   const [g, setG] = useState(0);
   if (!groups.length) return null;
@@ -241,7 +242,7 @@ export function PriceSwitch({ packages }: { packages: Pkg[] }) {
           ))}
         </div>
       )}
-      <p className="-mt-4 max-w-[620px] text-center text-[15px] text-muted">{cur.k === "uyelik" ? "Her gün geliyorsan aylık, sınav yılındaysan yıllık en ekonomik seçenek. Sabahları çalışanlara sabah üyeliği." : "Önce bir gün dene. Haftada 2–3 gün geliyorsan 10'lu kart girişi 180 ₺'ye düşürür."}</p>
+      <p className="-mt-4 max-w-[620px] text-center text-[15px] text-muted">{cur.k === "oda" ? "Kapısı kapanan kendi odan: tek başına ya da çalışma arkadaşınla. Saatlik kiralanır, üyelere indirimli; ödeme gelişte kasada." : cur.k === "uyelik" ? "Her gün geliyorsan aylık, sınav yılındaysan yıllık en ekonomik seçenek. Sabahları çalışanlara sabah üyeliği." : "Önce bir gün dene. Haftada 2–3 gün geliyorsan 10'lu kart girişi 180 ₺'ye düşürür."}</p>
       <AnimatePresence mode="wait">
         <motion.div key={cur.k} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease }}
           className={`grid w-full gap-5 ${cur.items.length >= 3 ? "md:grid-cols-3" : "mx-auto max-w-[760px] md:grid-cols-2"}`}>
@@ -252,14 +253,15 @@ export function PriceSwitch({ packages }: { packages: Pkg[] }) {
                 <h3 className="text-[24px] font-semibold tracking-[-0.02em]">{p.name}</h3>
                 <p className="text-[15px] text-muted">{p.blurb || per(p)}</p>
               </div>
-              <div className="display text-[44px] leading-none">{tl(p.price)}</div>
+              <div className="display text-[44px] leading-none">{tl(p.price)}{p.kind === "room_hourly" && <span className="ml-1 text-[18px] font-medium text-muted">/ saat</span>}</div>
               {p.features.length > 0 && (
                 <ul className="flex flex-col gap-3 border-t border-line pt-6">
                   {p.features.map((f) => <li key={f} className="flex items-start gap-2.5 text-[15px] leading-snug"><Check size={17} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />{f}</li>)}
                 </ul>
               )}
               <div className="mt-auto flex flex-col gap-2 pt-2">
-                <a href="#onkayit" onClick={() => pickPackage(p.name)} className={`inline-flex min-h-10 w-full items-center justify-center rounded-full text-[15px] font-medium transition-colors ${p.highlight ? "bg-brand text-white hover:bg-brand-dark" : "border border-brand text-brand hover:bg-brand hover:text-white"}`}>{p.name} için ön kayıt</a>
+                {p.kind === "room_hourly" ? <a href="/odalar" className="inline-flex min-h-10 w-full items-center justify-center rounded-full border border-brand text-[15px] font-medium text-brand transition-colors hover:bg-brand hover:text-white">Oda ayır</a> :
+                <a href="#onkayit" onClick={() => pickPackage(p.name)} className={`inline-flex min-h-10 w-full items-center justify-center rounded-full text-[15px] font-medium transition-colors ${p.highlight ? "bg-brand text-white hover:bg-brand-dark" : "border border-brand text-brand hover:bg-brand hover:text-white"}`}>{p.name} için ön kayıt</a>}
                 {p.max_installments > 1 && <p className="text-center text-[13px] text-subtle">Karta {p.max_installments} taksit</p>}
               </div>
             </article>

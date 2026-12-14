@@ -1,5 +1,5 @@
 export const CATEGORY: Record<string, string> = { bar: "Bar", atistirmalik: "Atıştırmalık", kirtasiye: "Kırtasiye", fotokopi: "Fotokopi", diger: "Diğer" };
-export const SOURCE: Record<string, string> = { paket: "Paket satışı", tek_giris: "Tek giriş", taksit: "Taksit tahsilatı", adisyon: "Adisyon", iade: "İade" };
+export const SOURCE: Record<string, string> = { paket: "Paket satışı", tek_giris: "Tek giriş", taksit: "Taksit tahsilatı", adisyon: "Adisyon", oda: "Oda kiralama", iade: "İade" };
 export const LEAD: Record<string, string> = { new: "Yeni", contacted: "Arandı", waitlist: "Bekleme listesi", converted: "Üye oldu", lost: "Vazgeçti" };
 export const PAY = [
   { v: "cash", l: "Nakit" },

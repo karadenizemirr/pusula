@@ -15,7 +15,7 @@ export const KIND: Record<string, { l: string; sub: string; icon: LucideIcon; to
   club: { l: "Deneme kulübü", sub: "Sezonluk deneme sınavları", icon: Trophy, tone: "bg-violet-tint text-violet" },
   combo: { l: "Kombine", sub: "Üyelik ve kulüp birlikte", icon: Layers, tone: "bg-ok-tint text-ok" },
   locker: { l: "Dolap", sub: "Kişisel dolap kiralama", icon: DoorClosed, tone: "bg-soft text-muted" },
-  room_hourly: { l: "Oda (saatlik)", sub: "Rota odası rezervasyonu", icon: Clock, tone: "bg-soft text-muted" },
+  room_hourly: { l: "Oda (saatlik)", sub: "Kapsül ve Rota odası saatlik kiralama", icon: Clock, tone: "bg-soft text-muted" },
 };
 const TABS = [["", "Tümü"], ["membership", "Üyelik"], ["single_entry", "Giriş"], ["club", "Kulüp"], ["other", "Diğer"]] as const;
 const inTab = (t: string, k: string) => !t || (t === "other" ? ["combo", "locker", "room_hourly"].includes(k) : k === t);

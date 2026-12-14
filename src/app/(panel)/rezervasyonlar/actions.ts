@@ -2,40 +2,38 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export async function createBooking(_: unknown, formData: FormData) {
+type R = { ok: string } | { error: string };
+const done = () => { revalidatePath("/rezervasyonlar"); revalidatePath("/"); };
+const msg = (e: { message: string } | null, fb: string) => (e?.message && !/^(new row|permission|JWT)/i.test(e.message) ? e.message : fb);
+
+export type BookInput = { room: string; day: string; hour: number; hours: number; member_id: string | null; name: string; phone: string; guests: number; note: string };
+
+export async function bookRoom(v: BookInput): Promise<R> {
   const supabase = await createClient();
-  const day = String(formData.get("day"));
-  const hour = String(formData.get("hour"));
-  const hours = Math.max(1, Math.min(6, Number(formData.get("hours") || 1)));
-  const member_id = String(formData.get("member_id") || "") || null;
-  const contact_name = String(formData.get("contact_name") || "").trim() || null;
-  if (!member_id && !contact_name) return { error: "Üye seçin ya da iletişim adı yazın." };
-  const starts = new Date(`${day}T${hour}:00+03:00`);
-  const ends = new Date(starts.getTime() + hours * 3600e3);
-
-  const { data: overlap } = await supabase.from("room_bookings").select("id")
-    .in("status", ["booked", "arrived"]).lt("starts_at", ends.toISOString()).gt("ends_at", starts.toISOString());
-  if (overlap?.length) return { error: "Bu saat aralığında oda dolu." };
-
-  const { data: pkg } = await supabase.from("packages").select("price, member_price").eq("code", "rota_saat").single();
-  let isMember = false;
-  if (member_id) {
-    const { data: m } = await supabase.from("member_overview").select("display_status").eq("id", member_id).single();
-    isMember = !!m && ["Aktif", "Bitiyor", "Donduruldu"].includes(m.display_status);
-  }
-  const unit = Number(isMember ? pkg?.member_price ?? pkg?.price : pkg?.price) || 150;
-  const { data: { user } } = await supabase.auth.getUser();
-  const { error } = await supabase.from("room_bookings").insert({
-    member_id, contact_name, starts_at: starts.toISOString(), ends_at: ends.toISOString(),
-    price: unit * hours, pos_receipt_no: String(formData.get("pos") || "") || null, created_by: user?.id,
+  const start = new Date(`${v.day}T${String(v.hour).padStart(2, "0")}:00:00+03:00`);
+  const { data, error } = await supabase.rpc("book_room", {
+    p_room: v.room, p_start: start.toISOString(), p_hours: v.hours, p_member: v.member_id, p_name: v.name, p_phone: v.phone,
+    p_guests: v.guests, p_note: v.note || null,
   });
-  if (error) return { error: error.message };
-  revalidatePath("/rezervasyonlar");
-  return { ok: `Rezervasyon kaydedildi · ${unit * hours} ₺` };
+  if (error) return { error: msg(error, "Rezervasyon kaydedilemedi.") };
+  done();
+  const d = data as { price: number; code: string };
+  return { ok: `Rezervasyon kaydedildi · ${Number(d.price).toLocaleString("tr-TR")} ₺ · kod ${d.code}` };
 }
 
-export async function setBookingStatus(formData: FormData) {
+export async function payBooking(id: string, method: "cash" | "card" | "transfer", pos: string): Promise<R> {
   const supabase = await createClient();
-  await supabase.from("room_bookings").update({ status: String(formData.get("status")) }).eq("id", String(formData.get("id")));
-  revalidatePath("/rezervasyonlar");
+  const { error } = await supabase.rpc("pay_room_booking", { p_id: id, p_method: method, p_pos: pos || null });
+  if (error) return { error: msg(error, "Ödeme kaydedilemedi.") };
+  done();
+  return { ok: "Ödeme alındı, kasaya işlendi." };
+}
+
+export async function setBookingStatus(id: string, status: "arrived" | "no_show" | "cancelled" | "booked"): Promise<R> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("room_bookings").update({ status }).eq("id", id).select("id");
+  if (error?.code === "23P01") return { error: "Bu saatte oda başka bir rezervasyonla dolu." };
+  if (error || !data?.length) return { error: "Durum değiştirilemedi." };
+  done();
+  return { ok: { arrived: "Geldi olarak işaretlendi.", no_show: "Gelmedi olarak işaretlendi.", cancelled: "Rezervasyon iptal edildi.", booked: "Rezervasyon geri alındı." }[status] };
 }
